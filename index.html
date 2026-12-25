@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sipat Saku">
+  <title>Sipat Saku Art</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #f5f8fc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --masuk: #059669;
+      --masuk-soft: #ecfdf5;
+      --keluar: #e11d48;
+      --keluar-soft: #fff1f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --shadow: 8px 8px 18px rgba(15, 23, 42, 0.06), -6px -6px 14px rgba(255, 255, 255, 0.9);
+      --shadow-sm: 4px 4px 10px rgba(15, 23, 42, 0.05), -4px -4px 10px rgba(255, 255, 255, 0.9);
+      --inset: inset 3px 3px 7px rgba(15, 23, 42, 0.06), inset -3px -3px 7px rgba(255, 255, 255, 0.95);
+      --radius: 20px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 96px; }
+
+    /* Auth Screen */
+    .auth-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .brand-row h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-row p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 14px;
+      box-shadow: var(--inset);
+      margin-bottom: 16px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Inputs & Buttons */
+    label.lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      font-family: inherit;
+      box-shadow: var(--inset);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+    .btn-soft {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .btn-green { background: var(--masuk); color: #fff; }
+    .btn-danger { background: var(--keluar-soft); color: var(--keluar); border: 1px solid #fecdd3; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+    .btn-link {
+      background: transparent;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 0;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    .msg-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .msg-err { background: var(--keluar-soft); color: var(--keluar); border: 1px solid #fecdd3; }
+    .msg-ok { background: var(--masuk-soft); color: var(--masuk); border: 1px solid #a7f3d0; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(238, 242, 247, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.65);
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .top-brand img { width: 34px; height: 34px; border-radius: 11px; box-shadow: var(--shadow-sm); }
+    .top-brand .t-title {
+      font-weight: 800;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-brand .t-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .note-strip {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+    }
+
+    /* Chips */
+    .chips { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Summary Grid */
+    .hero-card {
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24);
+    }
+    .hero-label { font-size: 12px; opacity: 0.88; font-weight: 600; }
+    .hero-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 4px; }
+    .hero-sub { font-size: 12px; opacity: 0.85; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .stat-box .s-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .stat-box .s-val { font-size: 17px; font-weight: 800; margin-top: 3px; word-break: break-word; }
+    .c-masuk { color: var(--masuk); }
+    .c-keluar { color: var(--keluar); }
+    .c-warn { color: var(--warn); }
+
+    /* Per App Row */
+    .app-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .app-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .app-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .app-name { font-weight: 800; font-size: 14px; }
+    .app-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .bar-bg { height: 7px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin-top: 7px; display: flex; }
+    .bar-in { background: var(--masuk); height: 100%; }
+    .bar-out { background: var(--keluar); height: 100%; }
+
+    /* Transaction Card */
+    .tx-item {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .tx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .tx-left { min-width: 0; flex: 1; }
+    .tx-title { font-weight: 800; font-size: 14px; color: var(--ink); word-break: break-word; }
+    .tx-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amt { font-weight: 800; font-size: 14.5px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .b-masuk { background: var(--masuk-soft); color: var(--masuk); }
+    .b-keluar { background: var(--keluar-soft); color: var(--keluar); }
+    .b-app { background: var(--primary-soft); color: var(--primary); margin-right: 4px; }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-neutral { background: #e2e8f0; color: #334155; }
+    .tx-detail {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line);
+      font-size: 12.5px;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    /* Filter row */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .code-box {
+      background: #e9eff8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #0f172a;
+      box-shadow: var(--inset);
+      margin: 6px 0 8px;
+    }
+
+    /* Admin card */
+    .user-card {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.75);
+      margin-bottom: 10px;
+    }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .a-stat {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .a-stat b { display: block; font-size: 17px; }
+    .a-stat span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+    /* Bottom Nav */
+    .bnav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bnav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+    }
+    .bnav button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .bnav button svg { width: 21px; height: 21px; }
+    .bnav button.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      max-width: calc(100% - 28px);
+      text-align: center;
+    }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 10px; }
+    details summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--primary); padding: 4px 0; }
+    details ol { padding-left: 18px; margin: 8px 0 0; font-size: 12.5px; color: #334155; }
+    details li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-row">
+      <img src="./icon.svg" alt="Logo" class="brand-logo">
+      <div>
+        <h1>Sipat Saku Art</h1>
+        <p>Pencatat mutasi notifikasi terpusat</p>
+      </div>
+    </div>
+
+    <div class="seg">
+      <button id="authTabLogin" class="active" type="button">Masuk</button>
+      <button id="authTabReg" type="button">Daftar Akun</button>
+    </div>
+
+    <form id="loginForm">
+      <label class="lbl" for="loginUser">Username</label>
+      <input id="loginUser" type="text" autocomplete="username" placeholder="Contoh: admin">
+      <label class="lbl" for="loginPass">Password</label>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan password">
+      <button id="loginBtn" type="submit" class="btn btn-primary btn-block" style="margin-top:14px;">Masuk</button>
+    </form>
+
+    <form id="regForm" class="hidden">
+      <label class="lbl" for="regDash">Nama Dashboard / Usaha</label>
+      <input id="regDash" type="text" maxlength="40" placeholder="Contoh: Toko Ipin">
+      <label class="lbl" for="regUser">Username</label>
+      <input id="regUser" type="text" autocomplete="username" placeholder="Huruf kecil & angka (3-24)">
+      <label class="lbl" for="regPass">Password (min. 6 karakter)</label>
+      <input id="regPass" type="password" autocomplete="new-password" placeholder="Buat password">
+      <label class="lbl" for="regPass2">Ulangi Password</label>
+      <input id="regPass2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
+      <button id="regBtn" type="submit" class="btn btn-primary btn-block" style="margin-top:14px;">Daftar (Tunggu Persetujuan Admin)</button>
+    </form>
+
+    <div id="authMsg" class="hidden"></div>
+
+    <div style="margin-top:14px; text-align:center;">
+      <button id="authServerBtn" type="button" class="btn-link">Atur URL Server</button>
+    </div>
+    <div id="serverBox" class="hidden" style="margin-top:8px;">
+      <label class="lbl" for="apiUrlInput">URL Web App Google Apps Script (/exec)</label>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <button id="saveApiUrlBtn" type="button" class="btn btn-soft btn-sm btn-block" style="margin-top:8px;">Simpan URL Server</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SCREEN ==================== -->
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-brand">
+        <img src="./icon.svg" alt="Logo">
+        <div style="min-width:0;">
+          <div id="hdrTitle" class="t-title">Sipat Saku Art</div>
+          <div id="hdrSub" class="t-sub">Memuat...</div>
+        </div>
+      </div>
+      <button id="hdrRefreshBtn" type="button" class="btn btn-soft btn-sm">Segarkan</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: RINGKAS -->
+    <section id="viewRingkas">
+      <div id="periodChips" class="chips">
+        <button type="button" class="chip" data-period="hari">Hari Ini</button>
+        <button type="button" class="chip active" data-period="bulan">Bulan Ini</button>
+        <button type="button" class="chip" data-period="semua">Semua Waktu</button>
+        <button type="button" class="chip" data-period="kustom">Pilih Tanggal</button>
+      </div>
+
+      <div id="customDateRow" class="card hidden" style="padding:12px;">
+        <div class="grid-2">
+          <div>
+            <label class="lbl" for="dateFrom" style="margin-top:0;">Dari</label>
+            <input id="dateFrom" type="date">
+          </div>
+          <div>
+            <label class="lbl" for="dateTo" style="margin-top:0;">Sampai</label>
+            <input id="dateTo" type="date">
+          </div>
+        </div>
+        <button id="applyDateBtn" type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:10px;">Terapkan Tanggal</button>
+      </div>
+
+      <div class="card hero-card">
+        <div class="hero-label">Selisih (Masuk - Keluar)</div>
+        <div id="sumSelisih" class="hero-val">Rp 0</div>
+        <div id="sumCount" class="hero-sub">0 transaksi</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="s-lbl">Total Masuk</div>
+          <div id="sumMasuk" class="s-val c-masuk">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-lbl">Total Keluar</div>
+          <div id="sumKeluar" class="s-val c-keluar">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        Catatan: Angka dihitung dari <b>notifikasi</b> yang masuk (arus kas), bukan saldo asli rekening. Transfer antar akun sendiri tetap tercatat keluar &amp; masuk.
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Rekap per Aplikasi <span class="muted">Ketuk untuk filter</span></h3>
+        <div id="perAppList"><div class="empty">Belum ada data.</div></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">
+          Mutasi Terbaru
+          <button id="seeAllTxBtn" type="button" class="btn-link" style="padding:0;">Lihat semua</button>
+        </h3>
+        <div id="recentTxList"><div class="empty">Belum ada transaksi.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MUTASI -->
+    <section id="viewMutasi" class="hidden">
+      <div class="card" style="padding:13px;">
+        <input id="txSearch" type="search" placeholder="Cari nama, aplikasi, nominal, ref ID, teks...">
+        <div class="grid-2" style="margin-top:8px;">
+          <select id="txAppFilter">
+            <option value="">Semua Aplikasi</option>
+          </select>
+          <div id="txArahChips" class="chips" style="margin-bottom:0; padding-bottom:0;">
+            <button type="button" class="chip active" data-arah="">Semua</button>
+            <button type="button" class="chip" data-arah="MASUK">Masuk</button>
+            <button type="button" class="chip" data-arah="KELUAR">Keluar</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button id="copyRekapBtn" type="button" class="btn btn-soft btn-sm">Salin Rekap (WA)</button>
+          <button id="copyTsvBtn" type="button" class="btn btn-soft btn-sm">Salin Tabel (Sheets)</button>
+        </div>
+      </div>
+
+      <div id="txCountLabel" class="muted" style="margin:0 4px 8px; font-weight:700;">0 transaksi</div>
+      <div id="txList"></div>
+    </section>
+
+    <!-- TAB 3: LOG MENTAH -->
+    <section id="viewLog" class="hidden">
+      <div class="card" style="padding:13px;">
+        <div class="flex-row" style="justify-content:space-between; margin-bottom:8px;">
+          <span style="font-weight:800; font-size:14px;">Log Notifikasi Mentah</span>
+          <button id="logRefreshBtn" type="button" class="btn btn-soft btn-sm">Muat Ulang</button>
+        </div>
+        <div id="logStatusChips" class="chips" style="margin-bottom:0;">
+          <button type="button" class="chip active" data-status="">Semua</button>
+          <button type="button" class="chip" data-status="TRANSAKSI">Transaksi</button>
+          <button type="button" class="chip" data-status="NON-TRANSAKSI">Non-Transaksi</button>
+          <button type="button" class="chip" data-status="DUPLIKAT">Duplikat</button>
+        </div>
+      </div>
+      <div id="logList"></div>
+    </section>
+
+    <!-- TAB 4: AKUN & MACRODROID -->
+    <section id="viewAkun" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div id="accName" style="font-size:17px; font-weight:800;">-</div>
+            <div id="accUserRole" class="muted">-</div>
+          </div>
+          <span id="accLastNotif" class="badge b-neutral">Belum ada notif</span>
+        </div>
+        <label class="lbl" for="editDashName">Ubah Nama Dashboard / Usaha</label>
+        <div class="flex-row">
+          <input id="editDashName" type="text" maxlength="40" style="flex:1; min-width:160px;">
+          <button id="saveDashBtn" type="button" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Hubungkan MacroDroid</h3>
+        <div class="muted">Cukup pasang MacroDroid di HP, lalu tempel dua isian ini (tidak perlu buat Google Sheet sendiri).</div>
+
+        <label class="lbl">1. URL Web App (/exec)</label>
+        <div id="macroUrlVal" class="code-box">-</div>
+        <button id="copyMacroUrlBtn" type="button" class="btn btn-soft btn-sm btn-block">Salin URL</button>
+
+        <label class="lbl" style="margin-top:12px;">2. Isi Badan Konten (POST, form-urlencoded)</label>
+        <div id="macroBodyVal" class="code-box">-</div>
+        <button id="copyMacroBodyBtn" type="button" class="btn btn-primary btn-sm btn-block">Salin Badan Konten</button>
+
+        <details style="margin-top:12px;">
+          <summary>Panduan Singkat Pasang MacroDroid (4 Langkah)</summary>
+          <ol>
+            <li>Buat macro baru → <b>Pemicu</b> → <b>Notifikasi Diterima</b> → pilih aplikasi bank/e-wallet, biarkan filter <b>Apa saja</b>, centang <b>Cegah pemicu lebih dari satu</b>.</li>
+            <li><b>Tindakan</b> → <b>Permintaan HTTP</b> → metode <b>POST</b> → tempel <b>URL</b> di atas → pastikan <b>Ikuti pengalihan</b> tercentang.</li>
+            <li>Buka tab <b>Badan konten</b> → pilih <b>application/x-www-form-urlencoded</b> &amp; <b>Tulisan</b> → tempel teks di atas. (Jika nanti di Log Mentah muncul tulisan mentah <code>{notif_app}</code>, hapus bagian <code>{...}</code> lalu pilih ulang lewat tombol biru <b>...</b> Magic Text.)</li>
+            <li>Aktifkan <b>Akses Notifikasi</b> dan matikan penghemat baterai untuk MacroDroid.</li>
+          </ol>
+        </details>
+
+        <button id="resetMyTokenBtn" type="button" class="btn btn-danger btn-sm btn-block" style="margin-top:12px;">Reset Token MacroDroid (jika HP hilang)</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Ganti Password</h3>
+        <label class="lbl" for="oldPass">Password Lama</label>
+        <input id="oldPass" type="password" autocomplete="current-password">
+        <label class="lbl" for="newPass">Password Baru (min. 6)</label>
+        <input id="newPass" type="password" autocomplete="new-password">
+        <label class="lbl" for="newPass2">Ulangi Password Baru</label>
+        <input id="newPass2" type="password" autocomplete="new-password">
+        <button id="changePassBtn" type="button" class="btn btn-soft btn-sm btn-block" style="margin-top:10px;">Ubah Password</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Aplikasi &amp; Sesi</h3>
+        <button id="installAppBtn" type="button" class="btn btn-primary btn-sm btn-block hidden" style="margin-bottom:8px;">Pasang Sipat Saku Art ke Layar Utama</button>
+        <div id="installHint" class="muted" style="margin-bottom:10px;">Di Chrome Android, ketuk menu titik tiga (⋮) → <b>Tambahkan ke layar utama / Instal aplikasi</b> agar tampil seperti APK.</div>
+        <button id="logoutBtn" type="button" class="btn btn-danger btn-block">Keluar (Logout)</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN -->
+    <section id="viewAdmin" class="hidden">
+      <div class="admin-stats">
+        <div class="a-stat"><b id="admStatTotal">0</b><span>Total</span></div>
+        <div class="a-stat"><b id="admStatAktif" class="c-masuk">0</b><span>Aktif</span></div>
+        <div class="a-stat"><b id="admStatPending" class="c-warn">0</b><span>Pending</span></div>
+        <div class="a-stat"><b id="admStatNonaktif" class="c-keluar">0</b><span>Nonaktif</span></div>
+      </div>
+
+      <div class="card" style="padding:13px;">
+        <button id="admAddBtn" type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;">+ Tambah Member Baru (Langsung Aktif)</button>
+        <input id="admSearch" type="search" placeholder="Cari username atau nama usaha...">
+        <div id="admFilterChips" class="chips" style="margin-top:9px; margin-bottom:0;">
+          <button type="button" class="chip active" data-st="">Semua</button>
+          <button type="button" class="chip" data-st="PENDING">Pending</button>
+          <button type="button" class="chip" data-st="AKTIF">Aktif</button>
+          <button type="button" class="chip" data-st="NONAKTIF">Nonaktif</button>
+        </div>
+      </div>
+
+      <div id="admUserList"></div>
+    </section>
+  </main>
+
+  <nav class="bnav">
+    <div class="bnav-inner">
+      <button type="button" data-tab="ringkas" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Ringkas
+      </button>
+      <button type="button" data-tab="mutasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Mutasi
+      </button>
+      <button type="button" data-tab="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        Log
+      </button>
+      <button type="button" data-tab="akun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+        Akun
+      </button>
+      <button type="button" id="navAdminBtn" data-tab="admin" class="hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 9.5-8 10-4.6-.5-8-5-8-10V6l8-4z"/></svg>
+        Admin
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div id="modalRoot" class="modal-bg hidden">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="modalTitle" style="margin:0; font-size:16px;">Judul</h3>
+      <button id="modalCloseBtn" type="button" class="btn btn-soft btn-sm">Tutup</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// === TEMPEL URL WEB APP APPS SCRIPT (/exec) DI SINI ===
+// Aman ditaruh di GitHub karena tanpa login/token tidak ada data yang bisa dibaca atau ditulis.
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxJ__jPAal5XXURt9nkmJS3hjFiFiilmyt_gt3NG145TgJAQO1FJTQAKaw-HLA9ECYx/exec';
+
+const KEY_SESSION = 'ssa_session_token';
+const KEY_API_URL = 'ssa_api_url';
+
+const state = {
+  session: localStorage.getItem(KEY_SESSION) || '',
+  user: null,
+  tab: 'ringkas',
+  period: 'bulan',
+  dateFrom: '',
+  dateTo: '',
+  txApp: '',
+  txArah: '',
+  txSearch: '',
+  dashData: null,
+  logs: [],
+  logStatus: '',
+  logLoaded: false,
+  admUsers: [],
+  admFilter: '',
+  admSearch: '',
+  admLoaded: false,
+  deferredPrompt: null
+};
+
+const $ = (id) => document.getElementById(id);
+
+function getApiUrl() {
+  if (DEFAULT_API_URL && DEFAULT_API_URL.startsWith('https://')) return DEFAULT_API_URL.trim();
+  return (localStorage.getItem(KEY_API_URL) || '').trim();
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatRp(n) {
+  const num = Math.round(Number(n) || 0);
+  const neg = num < 0 ? '-' : '';
+  const abs = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return neg + 'Rp ' + abs;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function showAuthMsg(msg, isOk) {
+  const el = $('authMsg');
+  el.textContent = msg;
+  el.className = 'msg-box ' + (isOk ? 'msg-ok' : 'msg-err');
+}
+
+function copyText(text, okMsg) {
+  const str = String(text || '');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str)
+      .then(() => showToast(okMsg || 'Berhasil disalin'))
+      .catch(() => fallbackCopy(str, okMsg));
+  } else {
+    fallbackCopy(str, okMsg);
+  }
+}
+
+function fallbackCopy(str, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = str;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(okMsg || 'Berhasil disalin');
+  } catch (e) {
+    showToast('Gagal menyalin otomatis. Silakan salin manual.');
+  }
+  document.body.removeChild(ta);
+}
+
+async function apiCall(payload) {
+  const url = getApiUrl();
+  if (!url) throw new Error('URL Server belum diatur. Ketuk "Atur URL Server" terlebih dahulu.');
+
+  const body = Object.assign({}, payload);
+  if (state.session && !body.sessionToken) body.sessionToken = state.session;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    throw new Error('Respons server bukan JSON. Pastikan URL berakhir /exec dan deployment sudah di-update.');
+  }
+
+  if (data && data.authError) {
+    clearSessionAndShowAuth('Sesi berakhir, silakan login ulang.');
+    throw new Error(data.error || 'Sesi berakhir.');
+  }
+  return data;
+}
+
+function clearSessionAndShowAuth(msg) {
+  state.session = '';
+  state.user = null;
+  state.dashData = null;
+  state.logLoaded = false;
+  state.admLoaded = false;
+  localStorage.removeItem(KEY_SESSION);
+  $('appScreen').classList.add('hidden');
+  $('authScreen').classList.remove('hidden');
+  if (msg) showAuthMsg(msg, false);
+}
+
+function openModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modalRoot').classList.remove('hidden');
+}
+
+function closeModal() {
+  $('modalRoot').classList.add('hidden');
+  $('modalBody').innerHTML = '';
+}
+
+// ==================== SWITCH TAB ====================
+function switchTab(tab) {
+  state.tab = tab;
+  ['ringkas', 'mutasi', 'log', 'akun', 'admin'].forEach((t) => {
+    const view = $('view' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (view) view.classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.bnav button[data-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+
+  if (tab === 'log' && !state.logLoaded) loadLogs();
+  if (tab === 'admin' && !state.admLoaded && state.user && state.user.role === 'ADMIN') loadAdminUsers();
+}
+
+// ==================== DASHBOARD ====================
+async function loadDashboard() {
+  $('hdrSub').textContent = 'Menyegarkan data...';
+  try {
+    const data = await apiCall({
+      action: 'dashboard',
+      period: state.period,
+      dateFrom: state.dateFrom,
+      dateTo: state.dateTo
+    });
+    if (!data.ok) {
+      showToast(data.error || 'Gagal memuat dashboard.');
+      $('hdrSub').textContent = 'Gagal memuat';
+      return;
+    }
+    state.dashData = data;
+    state.user = data.user;
+    $('authScreen').classList.add('hidden');
+    $('appScreen').classList.remove('hidden');
+    $('navAdminBtn').classList.toggle('hidden', state.user.role !== 'ADMIN');
+
+    renderHeader();
+    renderSummary();
+    renderAppDropdown();
+    renderTxList();
+    renderAkun();
+  } catch (err) {
+    if ($('appScreen').classList.contains('hidden')) {
+      showAuthMsg(err.message, false);
+    } else {
+      showToast(err.message);
+      $('hdrSub').textContent = 'Koneksi bermasalah';
+    }
+  }
+}
+
+function renderHeader() {
+  const u = state.user;
+  $('hdrTitle').textContent = u.namaDashboard || 'Sipat Saku Art';
+  const t = (state.dashData && state.dashData.serverTime) ? state.dashData.serverTime.slice(11, 16) : '';
+  $('hdrSub').textContent = '@' + u.username + (t ? ' • Update ' + t + ' WITA' : '');
+}
+
+function renderSummary() {
+  const d = state.dashData;
+  if (!d) return;
+  const s = d.summary.periode;
+  $('sumSelisih').textContent = formatRp(s.selisih);
+  $('sumMasuk').textContent = formatRp(s.masuk);
+  $('sumKeluar').textContent = formatRp(s.keluar);
+  $('sumCount').textContent = s.count + ' transaksi • Hari ini ' + d.summary.hari.count + ' • Bulan ini ' + d.summary.bulan.count;
+
+  // Per Aplikasi
+  const apps = d.perAplikasi || [];
+  if (!apps.length) {
+    $('perAppList').innerHTML = '<div class="empty">Belum ada transaksi di periode ini.</div>';
+  } else {
+    $('perAppList').innerHTML = apps.map((a) => {
+      const total = a.masuk + a.keluar;
+      const pIn = total > 0 ? Math.round((a.masuk / total) * 100) : 0;
+      const pOut = total > 0 ? 100 - pIn : 0;
+      return '<div class="app-row" data-pick-app="' + escapeHtml(a.app) + '">' +
+        '<div class="app-row-top">' +
+          '<span class="app-name">' + escapeHtml(a.app) + ' <span class="muted">(' + a.count + ')</span></span>' +
+          '<span style="font-weight:800; font-size:13.5px;" class="' + (a.selisih >= 0 ? 'c-masuk' : 'c-keluar') + '">' + formatRp(a.selisih) + '</span>' +
+        '</div>' +
+        '<div class="app-meta"><span>Masuk ' + formatRp(a.masuk) + '</span><span>Keluar ' + formatRp(a.keluar) + '</span></div>' +
+        '<div class="bar-bg"><div class="bar-in" style="width:' + pIn + '%"></div><div class="bar-out" style="width:' + pOut + '%"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Recent 5
+  const rec = (d.transaksi || []).slice(0, 5);
+  if (!rec.length) {
+    $('recentTxList').innerHTML = '<div class="empty">Belum ada transaksi.</div>';
+  } else {
+    $('recentTxList').innerHTML = rec.map((t, idx) => txCardHtml(t, 'rec-' + idx)).join('');
+  }
+}
+
+function renderAppDropdown() {
+  const sel = $('txAppFilter');
+  const current = state.txApp;
+  const list = (state.dashData && state.dashData.appsList) || [];
+  sel.innerHTML = '<option value="">Semua Aplikasi</option>' +
+    list.map((a) => '<option value="' + escapeHtml(a) + '"' + (a === current ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('');
+}
+
+function getFilteredTx() {
+  const all = (state.dashData && state.dashData.transaksi) || [];
+  const q = state.txSearch.toLowerCase().trim();
+  return all.filter((t) => {
+    if (state.txApp && t.aplikasi !== state.txApp) return false;
+    if (state.txArah && t.arah !== state.txArah) return false;
+    if (q) {
+      const hay = (t.aplikasi + ' ' + t.nama + ' ' + t.judul + ' ' + t.teks + ' ' + t.refId + ' ' + t.nominal + ' ' + t.waktu).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function txCardHtml(t, uid) {
+  const isMasuk = t.arah === 'MASUK';
+  const sign = isMasuk ? '+' : '-';
+  const mainTitle = t.nama ? t.nama : (t.judul || t.aplikasi);
+  return '<div class="tx-item" data-toggle-detail="' + escapeHtml(uid) + '">' +
+    '<div class="tx-top">' +
+      '<div class="tx-left">' +
+        '<div style="margin-bottom:4px;">' +
+          '<span class="badge b-app">' + escapeHtml(t.aplikasi) + '</span>' +
+          '<span class="badge ' + (isMasuk ? 'b-masuk' : 'b-keluar') + '">' + escapeHtml(t.arah) + '</span>' +
+        '</div>' +
+        '<div class="tx-title">' + escapeHtml(mainTitle) + '</div>' +
+        '<div class="tx-sub">' + escapeHtml(t.waktu.slice(0, 16)) + (t.refId ? ' • Ref ' + escapeHtml(t.refId) : '') + '</div>' +
+      '</div>' +
+      '<div class="tx-right">' +
+        '<div class="tx-amt ' + (isMasuk ? 'c-masuk' : 'c-keluar') + '">' + sign + formatRp(t.nominal) + '</div>' +
+        '<div class="muted" style="font-size:10.5px;">Ketuk detail</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="dt-' + escapeHtml(uid) + '" class="tx-detail hidden">' +
+      '<div><b>Judul:</b> ' + escapeHtml(t.judul || '-') + '</div>' +
+      '<div style="margin-top:4px;"><b>Teks:</b> ' + escapeHtml(t.teks || '-') + '</div>' +
+      (t.nama ? '<div style="margin-top:4px;"><b>Nama terdeteksi:</b> ' + escapeHtml(t.nama) + '</div>' : '') +
+      (t.refId ? '<div style="margin-top:4px;"><b>Ref ID:</b> ' + escapeHtml(t.refId) + '</div>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+function renderTxList() {
+  const list = getFilteredTx();
+  $('txCountLabel').textContent = list.length + ' transaksi ditampilkan';
+  if (!list.length) {
+    $('txList').innerHTML = '<div class="empty">Tidak ada transaksi yang cocok dengan filter.</div>';
+    return;
+  }
+  $('txList').innerHTML = list.map((t, idx) => txCardHtml(t, 'tx-' + idx)).join('');
+}
+
+// ==================== LOG MENTAH ====================
+async function loadLogs() {
+  $('logList').innerHTML = '<div class="empty">Memuat log...</div>';
+  try {
+    const data = await apiCall({ action: 'logs', status: state.logStatus });
+    if (!data.ok) {
+      $('logList').innerHTML = '<div class="empty">' + escapeHtml(data.error || 'Gagal memuat log') + '</div>';
+      return;
+    }
+    state.logs = data.logs || [];
+    state.logLoaded = true;
+    renderLogs();
+  } catch (err) {
+    $('logList').innerHTML = '<div class="empty">' + escapeHtml(err.message) + '</div>';
+  }
+}
+
+function renderLogs() {
+  if (!state.logs.length) {
+    $('logList').innerHTML = '<div class="empty">Belum ada catatan log.</div>';
+    return;
+  }
+  $('logList').innerHTML = state.logs.map((l, i) => {
+    let bCls = 'b-neutral';
+    if (l.status === 'TRANSAKSI') bCls = 'b-masuk';
+    else if (l.status === 'DUPLIKAT') bCls = 'b-warn';
+    return '<div class="tx-item" data-toggle-detail="lg-' + i + '">' +
+      '<div class="tx-top">' +
+        '<div class="tx-left">' +
+          '<div style="margin-bottom:4px;"><span class="badge b-app">' + escapeHtml(l.aplikasi) + '</span><span class="badge ' + bCls + '">' + escapeHtml(l.status) + '</span></div>' +
+          '<div class="tx-title">' + escapeHtml(l.judul || '(Tanpa judul)') + '</div>' +
+          '<div class="tx-sub">' + escapeHtml(l.waktu) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="muted" style="margin-top:4px;">' + escapeHtml(l.keterangan) + '</div>' +
+      '<div id="dt-lg-' + i + '" class="tx-detail hidden">' + escapeHtml(l.teks || '-') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ==================== AKUN & MACRODROID ====================
+function renderAkun() {
+  const u = state.user;
+  if (!u) return;
+  $('accName').textContent = u.namaDashboard || 'Sipat Saku Art';
+  $('accUserRole').textContent = '@' + u.username + ' • ' + u.role;
+  $('editDashName').value = u.namaDashboard || '';
+  const ln = $('accLastNotif');
+  if (u.lastNotifAt) {
+    ln.textContent = 'Notif: ' + u.lastNotifAt.slice(0, 16);
+    ln.className = 'badge b-masuk';
+  } else {
+    ln.textContent = 'Belum ada notif';
+    ln.className = 'badge b-warn';
+  }
+
+  const url = getApiUrl();
+  $('macroUrlVal').textContent = url || '(URL server belum diatur)';
+  $('macroBodyVal').textContent = 'token=' + u.macroToken + '&app={notif_app}&title={notif_title}&text={notif_message}';
+}
+
+// ==================== ADMIN ====================
+async function loadAdminUsers() {
+  $('admUserList').innerHTML = '<div class="empty">Memuat daftar member...</div>';
+  try {
+    const data = await apiCall({ action: 'admin_users' });
+    if (!data.ok) {
+      $('admUserList').innerHTML = '<div class="empty">' + escapeHtml(data.error || 'Gagal memuat.') + '</div>';
+      return;
+    }
+    state.admUsers = data.users || [];
+    state.admLoaded = true;
+    $('admStatTotal').textContent = data.stats.total;
+    $('admStatAktif').textContent = data.stats.aktif;
+    $('admStatPending').textContent = data.stats.pending;
+    $('admStatNonaktif').textContent = data.stats.nonaktif;
+    renderAdminUsers();
+  } catch (err) {
+    $('admUserList').innerHTML = '<div class="empty">' + escapeHtml(err.message) + '</div>';
+  }
+}
+
+function renderAdminUsers() {
+  const q = state.admSearch.toLowerCase().trim();
+  const list = state.admUsers.filter((u) => {
+    if (state.admFilter && u.status !== state.admFilter) return false;
+    if (q && !(u.username + ' ' + u.namaDashboard).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    $('admUserList').innerHTML = '<div class="empty">Tidak ada akun yang cocok.</div>';
+    return;
+  }
+
+  $('admUserList').innerHTML = list.map((u) => {
+    const stCls = u.status === 'AKTIF' ? 'b-masuk' : (u.status === 'PENDING' ? 'b-warn' : 'b-keluar');
+    const isSelf = state.user && u.userId === state.user.userId;
+    let btns = '';
+    if (u.status === 'PENDING') {
+      btns += '<button type="button" class="btn btn-green btn-sm" data-adm-act="setStatus" data-uid="' + escapeHtml(u.userId) + '" data-status="AKTIF">Setujui</button>';
+      btns += '<button type="button" class="btn btn-danger btn-sm" data-adm-act="setStatus" data-uid="' + escapeHtml(u.userId) + '" data-status="NONAKTIF">Tolak</button>';
+    } else if (u.status === 'AKTIF' && !isSelf) {
+      btns += '<button type="button" class="btn btn-danger btn-sm" data-adm-act="setStatus" data-uid="' + escapeHtml(u.userId) + '" data-status="NONAKTIF">Nonaktifkan</button>';
+    } else if (u.status === 'NONAKTIF') {
+      btns += '<button type="button" class="btn btn-green btn-sm" data-adm-act="setStatus" data-uid="' + escapeHtml(u.userId) + '" data-status="AKTIF">Aktifkan</button>';
+    }
+    btns += '<button type="button" class="btn btn-soft btn-sm" data-adm-act="resetPass" data-uid="' + escapeHtml(u.userId) + '" data-uname="' + escapeHtml(u.username) + '">Reset Password</button>';
+    btns += '<button type="button" class="btn btn-soft btn-sm" data-adm-act="resetTok" data-uid="' + escapeHtml(u.userId) + '" data-uname="' + escapeHtml(u.username) + '">Reset Token</button>';
+    btns += '<button type="button" class="btn btn-soft btn-sm" data-adm-act="copyWa" data-uname="' + escapeHtml(u.username) + '" data-dash="' + escapeHtml(u.namaDashboard) + '">Salin Info WA</button>';
+
+    return '<div class="user-card">' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+        '<div>' +
+          '<div style="font-weight:800; font-size:14.5px;">' + escapeHtml(u.namaDashboard) + '</div>' +
+          '<div class="muted">@' + escapeHtml(u.username) + ' • ' + escapeHtml(u.role) + ' • ' + u.txCount + ' trx</div>' +
+        '</div>' +
+        '<span class="badge ' + stCls + '">' + escapeHtml(u.status) + '</span>' +
+      '</div>' +
+      '<div class="muted" style="margin-top:5px;">Notif terakhir: ' + escapeHtml(u.lastNotifAt ? u.lastNotifAt.slice(0, 16) : 'Belum terhubung') + '</div>' +
+      '<div class="flex-row" style="margin-top:10px;">' + btns + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ==================== EVENT LISTENERS ====================
+function bindEvents() {
+  // Auth toggle
+  $('authTabLogin').addEventListener('click', () => {
+    $('authTabLogin').classList.add('active');
+    $('authTabReg').classList.remove('active');
+    $('loginForm').classList.remove('hidden');
+    $('regForm').classList.add('hidden');
+    $('authMsg').classList.add('hidden');
+  });
+  $('authTabReg').addEventListener('click', () => {
+    $('authTabReg').classList.add('active');
+    $('authTabLogin').classList.remove('active');
+    $('regForm').classList.remove('hidden');
+    $('loginForm').classList.add('hidden');
+    $('authMsg').classList.add('hidden');
+  });
+
+  $('authServerBtn').addEventListener('click', () => {
+    $('serverBox').classList.toggle('hidden');
+    $('apiUrlInput').value = getApiUrl();
+  });
+  $('saveApiUrlBtn').addEventListener('click', () => {
+    const val = $('apiUrlInput').value.trim();
+    if (!val.startsWith('https://script.google.com/')) {
+      showAuthMsg('URL harus diawali https://script.google.com/ dan diakhiri /exec', false);
+      return;
+    }
+    localStorage.setItem(KEY_API_URL, val);
+    showAuthMsg('URL server disimpan.', true);
+    $('serverBox').classList.add('hidden');
+  });
+
+  // Login
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+    $('authMsg').classList.add('hidden');
+    try {
+      const data = await apiCall({
+        action: 'login',
+        username: $('loginUser').value.trim(),
+        password: $('loginPass').value,
+        deviceLabel: navigator.userAgent.slice(0, 50)
+      });
+      if (!data.ok) {
+        showAuthMsg(data.error || 'Gagal login.', false);
+      } else {
+        state.session = data.sessionToken;
+        state.user = data.user;
+        localStorage.setItem(KEY_SESSION, state.session);
+        $('loginPass').value = '';
+        await loadDashboard();
+        switchTab('ringkas');
+      }
+    } catch (err) {
+      showAuthMsg(err.message, false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+    }
+  });
+
+  // Register
+  $('regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const p1 = $('regPass').value;
+    const p2 = $('regPass2').value;
+    if (p1 !== p2) return showAuthMsg('Konfirmasi password tidak sama.', false);
+    const btn = $('regBtn');
+    btn.disabled = true;
+    btn.textContent = 'Mendaftar...';
+    try {
+      const data = await apiCall({
+        action: 'register',
+        namaDashboard: $('regDash').value.trim(),
+        username: $('regUser').value.trim(),
+        password: p1
+      });
+      if (!data.ok) showAuthMsg(data.error || 'Gagal daftar.', false);
+      else {
+        showAuthMsg(data.message, true);
+        $('regForm').reset();
+      }
+    } catch (err) {
+      showAuthMsg(err.message, false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Daftar (Tunggu Persetujuan Admin)';
+    }
+  });
+
+  // Nav & Refresh
+  document.querySelectorAll('.bnav button[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  $('hdrRefreshBtn').addEventListener('click', () => {
+    loadDashboard();
+    if (state.tab === 'log') loadLogs();
+    if (state.tab === 'admin' && state.user && state.user.role === 'ADMIN') loadAdminUsers();
+  });
+  $('seeAllTxBtn').addEventListener('click', () => switchTab('mutasi'));
+
+  // Period Chips
+  $('periodChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-period]');
+    if (!btn) return;
+    state.period = btn.dataset.period;
+    $('periodChips').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    $('customDateRow').classList.toggle('hidden', state.period !== 'kustom');
+    if (state.period !== 'kustom') loadDashboard();
+  });
+  $('applyDateBtn').addEventListener('click', () => {
+    state.dateFrom = $('dateFrom').value;
+    state.dateTo = $('dateTo').value;
+    loadDashboard();
+  });
+
+  // Pick App from Per-App card -> jump to Mutasi filtered
+  $('perAppList').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-pick-app]');
+    if (!row) return;
+    state.txApp = row.dataset.pickApp;
+    $('txAppFilter').value = state.txApp;
+    renderTxList();
+    switchTab('mutasi');
+  });
+
+  // Toggle detail (delegation)
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-toggle-detail]');
+    if (!item) return;
+    const d = $('dt-' + item.dataset.toggleDetail);
+    if (d) d.classList.toggle('hidden');
+  });
+
+  // Mutasi filters (search input NOT re-rendered -> keyboard stays open!)
+  $('txSearch').addEventListener('input', (e) => {
+    state.txSearch = e.target.value;
+    renderTxList();
+  });
+  $('txAppFilter').addEventListener('change', (e) => {
+    state.txApp = e.target.value;
+    renderTxList();
+  });
+  $('txArahChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-arah]');
+    if (!btn) return;
+    state.txArah = btn.dataset.arah;
+    $('txArahChips').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    renderTxList();
+  });
+
+  // Copy buttons
+  $('copyRekapBtn').addEventListener('click', () => {
+    const list = getFilteredTx();
+    let masuk = 0, keluar = 0;
+    list.forEach((t) => { if (t.arah === 'MASUK') masuk += t.nominal; else keluar += t.nominal; });
+    const nama = (state.user && state.user.namaDashboard) || 'Sipat Saku Art';
+    let out = '*REKAP ' + nama.toUpperCase() + '*\n';
+    out += 'Periode: ' + state.period.toUpperCase() + (state.txApp ? ' (' + state.txApp + ')' : '') + '\n';
+    out += 'Total Masuk: ' + formatRp(masuk) + '\n';
+    out += 'Total Keluar: ' + formatRp(keluar) + '\n';
+    out += 'Selisih: ' + formatRp(masuk - keluar) + '\n';
+    out += 'Jumlah: ' + list.length + ' transaksi\n\n';
+    list.slice(0, 40).forEach((t) => {
+      out += (t.arah === 'MASUK' ? '[+]' : '[-]') + ' ' + formatRp(t.nominal) + ' • ' + t.aplikasi +
+        (t.nama ? ' (' + t.nama + ')' : '') + ' • ' + t.waktu.slice(0, 16) + '\n';
+    });
+    if (list.length > 40) out += '...dan ' + (list.length - 40) + ' lainnya.';
+    copyText(out.trim(), 'Rekap WA disalin!');
+  });
+
+  $('copyTsvBtn').addEventListener('click', () => {
+    const list = getFilteredTx();
+    const lines = ['Waktu\tAplikasi\tArah\tNominal\tNama\tRef ID\tJudul\tTeks Notifikasi'];
+    const clean = (v) => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
+    list.forEach((t) => {
+      lines.push([t.waktu, t.aplikasi, t.arah, t.nominal, t.nama, t.refId, t.judul, t.teks].map(clean).join('\t'));
+    });
+    copyText(lines.join('\n'), 'Tabel disalin (siap tempel ke Sheets/Excel)!');
+  });
+
+  // Log
+  $('logRefreshBtn').addEventListener('click', loadLogs);
+  $('logStatusChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-status]');
+    if (!btn) return;
+    state.logStatus = btn.dataset.status;
+    $('logStatusChips').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    loadLogs();
+  });
+
+  // Akun actions
+  $('saveDashBtn').addEventListener('click', async () => {
+    const nama = $('editDashName').value.trim();
+    if (!nama) return showToast('Nama dashboard tidak boleh kosong.');
+    try {
+      const data = await apiCall({ action: 'update_profile', namaDashboard: nama });
+      if (!data.ok) return showToast(data.error || 'Gagal menyimpan.');
+      state.user = data.user;
+      renderHeader();
+      renderAkun();
+      showToast('Nama dashboard disimpan.');
+    } catch (err) { showToast(err.message); }
+  });
+
+  $('copyMacroUrlBtn').addEventListener('click', () => copyText(getApiUrl(), 'URL /exec disalin!'));
+  $('copyMacroBodyBtn').addEventListener('click', () => copyText($('macroBodyVal').textContent, 'Badan konten disalin!'));
+
+  $('resetMyTokenBtn').addEventListener('click', () => {
+    openModal('Reset Token MacroDroid?',
+      '<p class="muted" style="margin-top:0;">Token lama akan langsung mati. Kamu perlu menempel ulang Badan Konten baru ke MacroDroid.</p>' +
+      '<button id="confirmResetMyTok" type="button" class="btn btn-danger btn-block">Ya, Reset Token Sekarang</button>'
+    );
+    $('confirmResetMyTok').addEventListener('click', async () => {
+      try {
+        const data = await apiCall({ action: 'reset_my_macro_token' });
+        if (!data.ok) return showToast(data.error);
+        state.user.macroToken = data.macroToken;
+        renderAkun();
+        closeModal();
+        showToast('Token berhasil direset.');
+      } catch (err) { showToast(err.message); }
+    });
+  });
+
+  $('changePassBtn').addEventListener('click', async () => {
+    const o = $('oldPass').value;
+    const n1 = $('newPass').value;
+    const n2 = $('newPass2').value;
+    if (!o || n1.length < 6) return showToast('Isi password lama & baru (min. 6 karakter).');
+    if (n1 !== n2) return showToast('Konfirmasi password baru tidak sama.');
+    try {
+      const data = await apiCall({ action: 'change_password', oldPassword: o, newPassword: n1 });
+      if (!data.ok) return showToast(data.error);
+      $('oldPass').value = ''; $('newPass').value = ''; $('newPass2').value = '';
+      showToast('Password berhasil diubah.');
+    } catch (err) { showToast(err.message); }
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    try { await apiCall({ action: 'logout' }); } catch (e) {}
+    clearSessionAndShowAuth('');
+    showToast('Berhasil keluar.');
+  });
+
+  // PWA Install Prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredPrompt = e;
+    $('installAppBtn').classList.remove('hidden');
+  });
+  $('installAppBtn').addEventListener('click', async () => {
+    if (!state.deferredPrompt) return;
+    state.deferredPrompt.prompt();
+    await state.deferredPrompt.userChoice;
+    state.deferredPrompt = null;
+    $('installAppBtn').classList.add('hidden');
+  });
+
+  // Admin filters
+  $('admSearch').addEventListener('input', (e) => {
+    state.admSearch = e.target.value;
+    renderAdminUsers();
+  });
+  $('admFilterChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-st]');
+    if (!btn) return;
+    state.admFilter = btn.dataset.st;
+    $('admFilterChips').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    renderAdminUsers();
+  });
+
+  $('admAddBtn').addEventListener('click', () => {
+    openModal('Tambah Member Baru',
+      '<label class="lbl" style="margin-top:0;">Nama Dashboard / Usaha</label>' +
+      '<input id="mDash" type="text" maxlength="40" placeholder="Contoh: Toko Ipin">' +
+      '<label class="lbl">Username</label>' +
+      '<input id="mUser" type="text" placeholder="Huruf kecil & angka (3-24)">' +
+      '<label class="lbl">Password Awal (min. 6)</label>' +
+      '<input id="mPass" type="password" placeholder="Buat password sementara">' +
+      '<button id="mCreateBtn" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Buat Akun Aktif</button>'
+    );
+    $('mCreateBtn').addEventListener('click', async () => {
+      const btn = $('mCreateBtn');
+      btn.disabled = true;
+      try {
+        const data = await apiCall({
+          action: 'admin_create_user',
+          namaDashboard: $('mDash').value.trim(),
+          username: $('mUser').value.trim(),
+          password: $('mPass').value
+        });
+        if (!data.ok) { showToast(data.error); return; }
+        closeModal();
+        showToast(data.message);
+        loadAdminUsers();
+      } catch (err) {
+        showToast(err.message);
+      } finally { btn.disabled = false; }
+    });
+  });
+
+  $('admUserList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-adm-act]');
+    if (!btn) return;
+    const act = btn.dataset.admAct;
+    const uid = btn.dataset.uid;
+    const uname = btn.dataset.uname;
+
+    if (act === 'setStatus') {
+      try {
+        const data = await apiCall({ action: 'admin_set_status', targetUserId: uid, status: btn.dataset.status });
+        if (!data.ok) return showToast(data.error);
+        showToast(data.message);
+        loadAdminUsers();
+      } catch (err) { showToast(err.message); }
+    } else if (act === 'resetPass') {
+      openModal('Reset Password @' + uname,
+        '<label class="lbl" style="margin-top:0;">Password Baru (min. 6 karakter)</label>' +
+        '<input id="mNewPass" type="password" placeholder="Masukkan password baru">' +
+        '<button id="mDoResetPass" type="button" class="btn btn-primary btn-block" style="margin-top:12px;">Simpan Password Baru</button>'
+      );
+      $('mDoResetPass').addEventListener('click', async () => {
+        try {
+          const data = await apiCall({ action: 'admin_reset_password', targetUserId: uid, newPassword: $('mNewPass').value });
+          if (!data.ok) return showToast(data.error);
+          closeModal();
+          showToast(data.message);
+        } catch (err) { showToast(err.message); }
+      });
+    } else if (act === 'resetTok') {
+      openModal('Reset Token @' + uname + '?',
+        '<p class="muted" style="margin-top:0;">Token MacroDroid lama member ini akan langsung nonaktif. Member perlu menyalin ulang Badan Konten dari menu Akun.</p>' +
+        '<button id="mDoResetTok" type="button" class="btn btn-danger btn-block">Ya, Reset Token</button>'
+      );
+      $('mDoResetTok').addEventListener('click', async () => {
+        try {
+          const data = await apiCall({ action: 'admin_reset_macro_token', targetUserId: uid });
+          if (!data.ok) return showToast(data.error);
+          closeModal();
+          showToast(data.message);
+          if (state.user && uid === state.user.userId) {
+            state.user.macroToken = data.macroToken;
+            renderAkun();
+          }
+        } catch (err) { showToast(err.message); }
+      });
+    } else if (act === 'copyWa') {
+      const link = location.origin + location.pathname;
+      const msg = 'Halo! Akun Sipat Saku Art (' + btn.dataset.dash + ') sudah siap:\n' +
+        'Link: ' + link + '\n' +
+        'Username: ' + uname + '\n\n' +
+        'Setelah login, buka tab Akun → Hubungkan MacroDroid lalu salin URL & Badan Konten ke MacroDroid di HP kamu. Pasang juga ke layar utama lewat menu Chrome.';
+      copyText(msg, 'Pesan info WA disalin!');
+    }
+  });
+
+  // Modal close
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalRoot').addEventListener('click', (e) => {
+    if (e.target === $('modalRoot')) closeModal();
+  });
+}
+
+// ==================== BOOT ====================
+bindEvents();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+if (state.session && getApiUrl()) {
+  loadDashboard();
+} else if (!getApiUrl()) {
+  $('serverBox').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
