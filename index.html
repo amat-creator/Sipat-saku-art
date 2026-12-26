@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Sipat Saku">
   <title>Sipat Saku Art</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" href="./icon.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./icon.jpg">
   <style>
     :root {
       --bg: #eef2f7;
@@ -46,7 +46,7 @@
       line-height: 1.45;
     }
     .hidden { display: none !important; }
-    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 96px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 100px; }
 
     /* Auth Screen */
     .auth-wrap {
@@ -75,6 +75,7 @@
       width: 48px;
       height: 48px;
       border-radius: 15px;
+      object-fit: cover;
       box-shadow: var(--shadow-sm);
       flex-shrink: 0;
     }
@@ -160,7 +161,9 @@
       border: 1px solid rgba(255, 255, 255, 0.8);
     }
     .btn-green { background: var(--masuk); color: #fff; }
+    .btn-masuk-soft { background: var(--masuk-soft); color: var(--masuk); border: 1px solid #a7f3d0; }
     .btn-danger { background: var(--keluar-soft); color: var(--keluar); border: 1px solid #fecdd3; }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a; }
     .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
     .btn-link {
       background: transparent;
@@ -182,12 +185,12 @@
     .msg-err { background: var(--keluar-soft); color: var(--keluar); border: 1px solid #fecdd3; }
     .msg-ok { background: var(--masuk-soft); color: var(--masuk); border: 1px solid #a7f3d0; }
 
-    /* Header */
+    /* Header & Slim Sync Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(238, 242, 247, 0.92);
+      background: rgba(238, 242, 247, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(226, 232, 240, 0.65);
@@ -195,14 +198,14 @@
     .topbar-inner {
       max-width: 720px;
       margin: 0 auto;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
     .top-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .top-brand img { width: 34px; height: 34px; border-radius: 11px; box-shadow: var(--shadow-sm); }
+    .top-brand img { width: 34px; height: 34px; border-radius: 11px; object-fit: cover; box-shadow: var(--shadow-sm); }
     .top-brand .t-title {
       font-weight: 800;
       font-size: 16px;
@@ -210,7 +213,65 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .top-brand .t-sub { font-size: 11.5px; color: var(--muted); }
+    .top-brand .t-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .sync-bar {
+      height: 3px;
+      width: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+    .sync-bar.active { background: rgba(37, 99, 235, 0.14); }
+    .sync-bar.active::after {
+      content: '';
+      display: block;
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      border-radius: 99px;
+      animation: syncSlide 1.1s ease-in-out infinite;
+    }
+    @keyframes syncSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+
+    /* Skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+      border-radius: 10px;
+      color: transparent !important;
+      user-select: none;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Alert Review Banner */
+    .review-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .review-banner:active { transform: scale(0.99); }
 
     /* Cards */
     .card {
@@ -235,7 +296,7 @@
     .note-strip {
       font-size: 11.5px;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.68);
       padding: 8px 12px;
       border-radius: 12px;
       margin-bottom: 12px;
@@ -245,12 +306,13 @@
     /* Chips */
     .chips { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
+    .chips-wrap { flex-wrap: wrap; overflow-x: visible; }
     .chip {
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.9);
       background: var(--surface);
       color: var(--muted);
-      padding: 8px 13px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
@@ -263,6 +325,7 @@
       border-color: var(--primary);
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
     }
+    .chip-sm { padding: 5px 10px; font-size: 11.5px; }
 
     /* Summary Grid */
     .hero-card {
@@ -292,6 +355,21 @@
     .c-masuk { color: var(--masuk); }
     .c-keluar { color: var(--keluar); }
     .c-warn { color: var(--warn); }
+
+    /* Filter Summary Pill */
+    .filter-sum {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .filter-sum span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .filter-sum b { font-size: 12.5px; font-weight: 800; }
 
     /* Per App Row */
     .app-row {
@@ -330,10 +408,11 @@
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.02em;
+      margin-right: 4px;
     }
     .b-masuk { background: var(--masuk-soft); color: var(--masuk); }
     .b-keluar { background: var(--keluar-soft); color: var(--keluar); }
-    .b-app { background: var(--primary-soft); color: var(--primary); margin-right: 4px; }
+    .b-app { background: var(--primary-soft); color: var(--primary); }
     .b-warn { background: var(--warn-soft); color: var(--warn); }
     .b-neutral { background: #e2e8f0; color: #334155; }
     .nav-badge {
@@ -352,8 +431,8 @@
       text-align: center;
     }
     .bnav-inner button { position: relative; }
-    .tx-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .tx-actions button { flex: 1; }
+    .tx-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .tx-actions button { flex: 1; min-width: 90px; }
     .tx-detail {
       margin-top: 9px;
       padding-top: 9px;
@@ -376,6 +455,16 @@
       color: #0f172a;
       box-shadow: var(--inset);
       margin: 6px 0 8px;
+    }
+    .orig-box {
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #334155;
+      margin-top: 8px;
+      word-break: break-word;
     }
 
     /* Admin card */
@@ -488,7 +577,7 @@
 <div id="authScreen" class="auth-wrap">
   <div class="auth-card">
     <div class="brand-row">
-      <img src="./icon.svg" alt="Logo" class="brand-logo">
+      <img src="./icon.jpg" alt="Logo Sipat Saku Art" class="brand-logo">
       <div>
         <h1>Sipat Saku Art</h1>
         <p>Pencatat mutasi notifikasi terpusat</p>
@@ -538,14 +627,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="top-brand">
-        <img src="./icon.svg" alt="Logo">
+        <img src="./icon.jpg" alt="Logo">
         <div style="min-width:0;">
           <div id="hdrTitle" class="t-title">Sipat Saku Art</div>
           <div id="hdrSub" class="t-sub">Memuat...</div>
         </div>
       </div>
-      <button id="hdrRefreshBtn" type="button" class="btn btn-soft btn-sm">Segarkan</button>
+      <div class="top-actions">
+        <button id="hdrAddBtn" type="button" class="btn btn-primary btn-sm" aria-label="Catat transaksi manual">+ Catat</button>
+        <button id="hdrRefreshBtn" type="button" class="btn btn-soft btn-sm" aria-label="Segarkan data"><span id="hdrRefreshIcon">↻</span></button>
+      </div>
     </div>
+    <div id="syncBar" class="sync-bar"></div>
   </header>
 
   <main class="container">
@@ -572,6 +665,11 @@
         <button id="applyDateBtn" type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:10px;">Terapkan Tanggal</button>
       </div>
 
+      <div id="reviewBanner" class="review-banner hidden">
+        <span id="reviewBannerText">⚠️ Ada notifikasi perlu dikonfirmasi</span>
+        <span>Cek →</span>
+      </div>
+
       <div class="card hero-card">
         <div class="hero-label">Selisih (Masuk - Keluar)</div>
         <div id="sumSelisih" class="hero-val">Rp 0</div>
@@ -590,7 +688,7 @@
       </div>
 
       <div class="note-strip">
-        Catatan: Angka dihitung dari <b>notifikasi</b> yang masuk (arus kas), bukan saldo asli rekening. Transfer antar akun sendiri tetap tercatat keluar &amp; masuk.
+        Catatan: Angka dihitung dari <b>notifikasi</b> yang masuk &amp; catatan manual (arus kas), bukan saldo asli rekening. Jika ada arah yang terbalik, ketuk transaksi lalu pilih <b>Ubah ke MASUK / KELUAR</b>.
       </div>
 
       <div class="card">
@@ -611,23 +709,30 @@
     <section id="viewMutasi" class="hidden">
       <div class="card" style="padding:13px;">
         <input id="txSearch" type="search" placeholder="Cari nama, aplikasi, nominal, ref ID, teks...">
-        <div class="grid-2" style="margin-top:8px;">
+        <div style="margin-top:8px;">
           <select id="txAppFilter">
             <option value="">Semua Aplikasi</option>
           </select>
-          <div id="txArahChips" class="chips" style="margin-bottom:0; padding-bottom:0;">
-            <button type="button" class="chip active" data-arah="">Semua</button>
-            <button type="button" class="chip" data-arah="MASUK">Masuk</button>
-            <button type="button" class="chip" data-arah="KELUAR">Keluar</button>
-          </div>
         </div>
-        <div class="grid-2" style="margin-top:10px;">
+        <div id="txArahChips" class="chips" style="margin-top:9px; margin-bottom:2px; padding-bottom:0;">
+          <button type="button" class="chip active" data-arah="">Semua Arah</button>
+          <button type="button" class="chip" data-arah="MASUK">Masuk</button>
+          <button type="button" class="chip" data-arah="KELUAR">Keluar</button>
+        </div>
+        <div class="grid-2" style="margin-top:9px;">
           <button id="copyRekapBtn" type="button" class="btn btn-soft btn-sm">Salin Rekap (WA)</button>
           <button id="copyTsvBtn" type="button" class="btn btn-soft btn-sm">Salin Tabel (Sheets)</button>
         </div>
       </div>
 
+      <div id="txFilterSum" class="filter-sum hidden">
+        <div><span>Masuk</span><b id="fsMasuk" class="c-masuk">Rp 0</b></div>
+        <div><span>Keluar</span><b id="fsKeluar" class="c-keluar">Rp 0</b></div>
+        <div><span>Selisih</span><b id="fsSelisih">Rp 0</b></div>
+      </div>
+
       <div id="txCountLabel" class="muted" style="margin:0 4px 8px; font-weight:700;">0 transaksi</div>
+      <div id="txTruncNote" class="note-strip hidden"></div>
       <div id="txList"></div>
     </section>
 
@@ -782,6 +887,10 @@ const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxJ__jPAal5XXUR
 
 const KEY_SESSION = 'ssa_session_token';
 const KEY_API_URL = 'ssa_api_url';
+const KEY_USER_CACHE = 'ssa_cache_user';
+const KEY_DASH_PREFIX = 'ssa_cache_dash_';
+const API_TIMEOUT_MS = 25000;
+const AUTO_REFRESH_MS = 30000;
 
 const state = {
   session: localStorage.getItem(KEY_SESSION) || '',
@@ -794,6 +903,9 @@ const state = {
   txArah: '',
   txSearch: '',
   dashData: null,
+  periodCache: {},
+  lastFetchAt: 0,
+  isSyncing: false,
   logs: [],
   logStatus: '',
   logLoaded: false,
@@ -827,13 +939,71 @@ function formatRp(n) {
   return neg + 'Rp ' + abs;
 }
 
+function nowDatetimeLocal() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+    'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+// ==================== CACHE LOKAL (BUKA INSTAN) ====================
+function saveCache(period, dashData, user) {
+  try {
+    if (user) localStorage.setItem(KEY_USER_CACHE, JSON.stringify(user));
+    if (dashData && period !== 'kustom') {
+      state.periodCache[period] = dashData;
+      localStorage.setItem(KEY_DASH_PREFIX + period, JSON.stringify({
+        ts: Date.now(),
+        data: dashData
+      }));
+    }
+  } catch (e) {}
+}
+
+function loadCachedUser() {
+  try {
+    const raw = localStorage.getItem(KEY_USER_CACHE);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function loadCachedDash(period) {
+  if (state.periodCache[period]) return state.periodCache[period];
+  try {
+    const raw = localStorage.getItem(KEY_DASH_PREFIX + period);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.data && obj.data.ok) {
+      state.periodCache[period] = obj.data;
+      return obj.data;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function clearAllCaches() {
+  state.periodCache = {};
+  try {
+    localStorage.removeItem(KEY_USER_CACHE);
+    ['hari', 'bulan', 'semua'].forEach((p) => localStorage.removeItem(KEY_DASH_PREFIX + p));
+  } catch (e) {}
+}
+
+function setSyncing(on, label) {
+  state.isSyncing = !!on;
+  $('syncBar').classList.toggle('active', !!on);
+  $('hdrRefreshBtn').disabled = !!on;
+  $('hdrRefreshIcon').classList.toggle('spin', !!on);
+  if (on && label) $('hdrSub').textContent = label;
+}
+
 let toastTimer = null;
 function showToast(msg) {
   const el = $('toast');
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
 function showAuthMsg(msg, isOk) {
@@ -877,11 +1047,25 @@ async function apiCall(payload) {
   const body = Object.assign({}, payload);
   if (state.session && !body.sessionToken) body.sessionToken = state.session;
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  });
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), API_TIMEOUT_MS) : null;
+
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('Server terlalu lama merespons. Coba ketuk segarkan lagi.');
+    }
+    throw new Error('Koneksi internet bermasalah. Periksa jaringan kamu.');
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 
   const text = await res.text();
   let data;
@@ -905,6 +1089,7 @@ function clearSessionAndShowAuth(msg) {
   state.logLoaded = false;
   state.admLoaded = false;
   localStorage.removeItem(KEY_SESSION);
+  clearAllCaches();
   $('appScreen').classList.add('hidden');
   $('authScreen').classList.remove('hidden');
   if (msg) showAuthMsg(msg, false);
@@ -919,6 +1104,11 @@ function openModal(title, html) {
 function closeModal() {
   $('modalRoot').classList.add('hidden');
   $('modalBody').innerHTML = '';
+}
+
+function findTxBySj(sj) {
+  const all = (state.dashData && state.dashData.transaksi) || [];
+  return all.find((t) => t.sidikJari === sj) || null;
 }
 
 // ==================== SWITCH TAB ====================
@@ -936,13 +1126,62 @@ function switchTab(tab) {
   if (tab === 'admin' && !state.admLoaded && state.user && state.user.role === 'ADMIN') loadAdminUsers();
 }
 
+function renderAllDashboard(data) {
+  state.dashData = data;
+  if (data.user) state.user = data.user;
+  $('authScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+  $('navAdminBtn').classList.toggle('hidden', !state.user || state.user.role !== 'ADMIN');
+
+  renderHeader();
+  renderSummary();
+  renderAppDropdown();
+  renderTxList();
+  renderAkun();
+  renderReviewBadge();
+}
+
+function showSkeletonApp(cachedUser) {
+  $('authScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+  if (cachedUser) {
+    state.user = cachedUser;
+    $('hdrTitle').textContent = cachedUser.namaDashboard || 'Sipat Saku Art';
+    $('navAdminBtn').classList.toggle('hidden', cachedUser.role !== 'ADMIN');
+    renderAkun();
+  }
+  $('hdrSub').textContent = 'Memuat data terbaru...';
+  $('sumSelisih').classList.add('skeleton');
+  $('sumMasuk').classList.add('skeleton');
+  $('sumKeluar').classList.add('skeleton');
+  $('recentTxList').innerHTML = '<div class="empty">Memuat mutasi terbaru...</div>';
+  $('perAppList').innerHTML = '<div class="empty">Memuat rekap...</div>';
+}
+
+function clearSkeletons() {
+  $('sumSelisih').classList.remove('skeleton');
+  $('sumMasuk').classList.remove('skeleton');
+  $('sumKeluar').classList.remove('skeleton');
+}
+
 // ==================== DASHBOARD ====================
-async function loadDashboard() {
-  $('hdrSub').textContent = 'Menyegarkan data...';
+async function loadDashboard(opts) {
+  const silent = !!(opts && opts.silent);
+  const targetPeriod = state.period;
+
+  // Tampilkan data cache dulu bila ada agar terasa instan
+  if (!silent && targetPeriod !== 'kustom') {
+    const cached = loadCachedDash(targetPeriod);
+    if (cached && (!state.dashData || state.dashData.period !== targetPeriod)) {
+      renderAllDashboard(cached);
+    }
+  }
+
+  setSyncing(true, state.dashData ? 'Menyegarkan...' : 'Memuat data...');
   try {
     const data = await apiCall({
       action: 'dashboard',
-      period: state.period,
+      period: targetPeriod,
       dateFrom: state.dateFrom,
       dateTo: state.dateTo
     });
@@ -951,25 +1190,25 @@ async function loadDashboard() {
       $('hdrSub').textContent = 'Gagal memuat';
       return;
     }
-    state.dashData = data;
-    state.user = data.user;
-    $('authScreen').classList.add('hidden');
-    $('appScreen').classList.remove('hidden');
-    $('navAdminBtn').classList.toggle('hidden', state.user.role !== 'ADMIN');
-
-    renderHeader();
-    renderSummary();
-    renderAppDropdown();
-    renderTxList();
-    renderAkun();
-    renderReviewBadge();
+    state.lastFetchAt = Date.now();
+    clearSkeletons();
+    saveCache(targetPeriod, data, data.user);
+    // Hanya timpa UI jika periode belum diganti pengguna saat request berjalan
+    if (state.period === targetPeriod) {
+      renderAllDashboard(data);
+    }
   } catch (err) {
-    if ($('appScreen').classList.contains('hidden')) {
-      showAuthMsg(err.message, false);
+    clearSkeletons();
+    if (!state.dashData) {
+      $('hdrSub').textContent = 'Gagal memuat';
+      showToast(err.message);
+      $('recentTxList').innerHTML = '<div class="empty">' + escapeHtml(err.message) + '</div>';
     } else {
       showToast(err.message);
-      $('hdrSub').textContent = 'Koneksi bermasalah';
+      $('hdrSub').textContent = 'Offline (menampilkan data tersimpan)';
     }
+  } finally {
+    setSyncing(false);
   }
 }
 
@@ -978,10 +1217,17 @@ function renderReviewBadge() {
   const el = $('navLogBadge');
   el.textContent = n > 99 ? '99+' : String(n);
   el.classList.toggle('hidden', n <= 0);
+
+  const banner = $('reviewBanner');
+  banner.classList.toggle('hidden', n <= 0);
+  if (n > 0) {
+    $('reviewBannerText').textContent = '⚠️ ' + n + ' notifikasi perlu dikonfirmasi masuk/keluar';
+  }
 }
 
 function renderHeader() {
   const u = state.user;
+  if (!u) return;
   $('hdrTitle').textContent = u.namaDashboard || 'Sipat Saku Art';
   const t = (state.dashData && state.dashData.serverTime) ? state.dashData.serverTime.slice(11, 16) : '';
   $('hdrSub').textContent = '@' + u.username + (t ? ' • Update ' + t + ' WITA' : '');
@@ -990,6 +1236,7 @@ function renderHeader() {
 function renderSummary() {
   const d = state.dashData;
   if (!d) return;
+  clearSkeletons();
   const s = d.summary.periode;
   $('sumSelisih').textContent = formatRp(s.selisih);
   $('sumMasuk').textContent = formatRp(s.masuk);
@@ -1040,7 +1287,7 @@ function getFilteredTx() {
     if (state.txApp && t.aplikasi !== state.txApp) return false;
     if (state.txArah && t.arah !== state.txArah) return false;
     if (q) {
-      const hay = (t.aplikasi + ' ' + t.nama + ' ' + t.judul + ' ' + t.teks + ' ' + t.refId + ' ' + t.nominal + ' ' + t.waktu).toLowerCase();
+      const hay = (t.aplikasi + ' ' + t.nama + ' ' + t.judul + ' ' + t.teks + ' ' + t.refId + ' ' + t.nominal + ' ' + t.waktu + ' ' + (t.sumber || '')).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1051,15 +1298,20 @@ function txCardHtml(t, uid) {
   const isMasuk = t.arah === 'MASUK';
   const sign = isMasuk ? '+' : '-';
   const mainTitle = t.nama ? t.nama : (t.judul || t.aplikasi);
+  const sj = escapeHtml(t.sidikJari || '');
+  const arahLawan = isMasuk ? 'KELUAR' : 'MASUK';
+  const isManual = String(t.sumber || '').toLowerCase() === 'manual';
+
   return '<div class="tx-item" data-toggle-detail="' + escapeHtml(uid) + '">' +
     '<div class="tx-top">' +
       '<div class="tx-left">' +
         '<div style="margin-bottom:4px;">' +
           '<span class="badge b-app">' + escapeHtml(t.aplikasi) + '</span>' +
           '<span class="badge ' + (isMasuk ? 'b-masuk' : 'b-keluar') + '">' + escapeHtml(t.arah) + '</span>' +
+          (isManual ? '<span class="badge b-neutral">Manual</span>' : '') +
         '</div>' +
         '<div class="tx-title">' + escapeHtml(mainTitle) + '</div>' +
-        '<div class="tx-sub">' + escapeHtml(t.waktu.slice(0, 16)) + (t.refId ? ' • Ref ' + escapeHtml(t.refId) : '') + '</div>' +
+        '<div class="tx-sub">' + escapeHtml((t.waktu || '').slice(0, 16)) + (t.refId ? ' • Ref ' + escapeHtml(t.refId) : '') + '</div>' +
       '</div>' +
       '<div class="tx-right">' +
         '<div class="tx-amt ' + (isMasuk ? 'c-masuk' : 'c-keluar') + '">' + sign + formatRp(t.nominal) + '</div>' +
@@ -1069,11 +1321,12 @@ function txCardHtml(t, uid) {
     '<div id="dt-' + escapeHtml(uid) + '" class="tx-detail hidden">' +
       '<div><b>Judul:</b> ' + escapeHtml(t.judul || '-') + '</div>' +
       '<div style="margin-top:4px;"><b>Teks:</b> ' + escapeHtml(t.teks || '-') + '</div>' +
-      (t.nama ? '<div style="margin-top:4px;"><b>Nama terdeteksi:</b> ' + escapeHtml(t.nama) + '</div>' : '') +
+      (t.nama ? '<div style="margin-top:4px;"><b>Nama/Pihak:</b> ' + escapeHtml(t.nama) + '</div>' : '') +
       (t.refId ? '<div style="margin-top:4px;"><b>Ref ID:</b> ' + escapeHtml(t.refId) + '</div>' : '') +
       '<div class="tx-actions">' +
-        '<button type="button" class="btn btn-soft btn-sm" data-tx-act="edit" data-sj="' + escapeHtml(t.sidikJari || '') + '" data-arah="' + escapeHtml(t.arah) + '" data-nominal="' + t.nominal + '">✏️ Ubah</button>' +
-        '<button type="button" class="btn btn-danger btn-sm" data-tx-act="delete" data-sj="' + escapeHtml(t.sidikJari || '') + '">🗑️ Hapus</button>' +
+        '<button type="button" class="btn btn-sm ' + (isMasuk ? 'btn-danger' : 'btn-masuk-soft') + '" data-tx-act="flip" data-sj="' + sj + '" data-arah="' + arahLawan + '">⇄ Jadi ' + arahLawan + '</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-tx-act="edit" data-sj="' + sj + '">✏️ Ubah</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-tx-act="delete" data-sj="' + sj + '">🗑️ Hapus</button>' +
       '</div>' +
     '</div>' +
   '</div>';
@@ -1081,12 +1334,184 @@ function txCardHtml(t, uid) {
 
 function renderTxList() {
   const list = getFilteredTx();
+  const hasFilter = !!(state.txApp || state.txArah || state.txSearch.trim());
   $('txCountLabel').textContent = list.length + ' transaksi ditampilkan';
+
+  const sumBox = $('txFilterSum');
+  if (list.length > 0 && hasFilter) {
+    let masuk = 0, keluar = 0;
+    list.forEach((t) => { if (t.arah === 'MASUK') masuk += t.nominal; else keluar += t.nominal; });
+    const sel = masuk - keluar;
+    $('fsMasuk').textContent = formatRp(masuk);
+    $('fsKeluar').textContent = formatRp(keluar);
+    $('fsSelisih').textContent = formatRp(sel);
+    $('fsSelisih').className = sel >= 0 ? 'c-masuk' : 'c-keluar';
+    sumBox.classList.remove('hidden');
+  } else {
+    sumBox.classList.add('hidden');
+  }
+
+  const trunc = state.dashData && state.dashData.truncated;
+  const truncEl = $('txTruncNote');
+  if (trunc) {
+    truncEl.textContent = 'Menampilkan 400 transaksi terbaru dari total ' + state.dashData.totalMatching + ' transaksi di periode ini. Gunakan filter tanggal untuk melihat yang lebih lama.';
+    truncEl.classList.remove('hidden');
+  } else {
+    truncEl.classList.add('hidden');
+  }
+
   if (!list.length) {
     $('txList').innerHTML = '<div class="empty">Tidak ada transaksi yang cocok dengan filter.</div>';
     return;
   }
   $('txList').innerHTML = list.map((t, idx) => txCardHtml(t, 'tx-' + idx)).join('');
+}
+
+// ==================== MODALS: CATAT MANUAL & EDIT ====================
+function openAddTxModal() {
+  const apps = ['Tunai', 'DANA', 'GoPay', 'ShopeePay', 'BRImo', 'BCA', 'SeaBank', 'Jago'];
+  openModal('Catat Transaksi Manual',
+    '<label class="lbl" style="margin-top:0;">Arah Transaksi</label>' +
+    '<div id="addArahChips" class="chips" style="margin-bottom:4px;">' +
+      '<button type="button" class="chip active" data-aarah="MASUK">Masuk (+)</button>' +
+      '<button type="button" class="chip" data-aarah="KELUAR">Keluar (-)</button>' +
+    '</div>' +
+    '<label class="lbl">Nominal (Rp)</label>' +
+    '<input id="addNominal" type="number" inputmode="numeric" placeholder="Contoh: 50000">' +
+    '<label class="lbl">Dompet / Aplikasi</label>' +
+    '<div id="addAppQuick" class="chips chips-wrap" style="margin-bottom:6px;">' +
+      apps.map((a) => '<button type="button" class="chip chip-sm" data-aapp="' + a + '">' + a + '</button>').join('') +
+    '</div>' +
+    '<input id="addApp" type="text" maxlength="32" value="Tunai" placeholder="Contoh: Tunai, DANA, BCA">' +
+    '<label class="lbl">Nama / Pihak (opsional)</label>' +
+    '<input id="addNama" type="text" maxlength="50" placeholder="Contoh: Budi / Toko Beras">' +
+    '<label class="lbl">Catatan (opsional)</label>' +
+    '<input id="addCatatan" type="text" maxlength="200" placeholder="Contoh: Bayar belanja / terima cash">' +
+    '<label class="lbl">Waktu</label>' +
+    '<input id="addWaktu" type="datetime-local" value="' + nowDatetimeLocal() + '">' +
+    '<button id="doAddTxBtn" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Simpan Transaksi</button>'
+  );
+
+  let arahPilih = 'MASUK';
+  $('addArahChips').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-aarah]');
+    if (!b) return;
+    arahPilih = b.dataset.aarah;
+    $('addArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+  });
+  $('addAppQuick').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-aapp]');
+    if (!b) return;
+    $('addApp').value = b.dataset.aapp;
+  });
+  $('doAddTxBtn').addEventListener('click', async () => {
+    const nom = Number($('addNominal').value);
+    if (!nom || nom <= 0) return showToast('Masukkan nominal lebih dari 0.');
+    const btn = $('doAddTxBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    try {
+      const data = await apiCall({
+        action: 'add_tx',
+        arah: arahPilih,
+        nominal: nom,
+        aplikasi: $('addApp').value.trim() || 'Tunai',
+        nama: $('addNama').value.trim(),
+        catatan: $('addCatatan').value.trim(),
+        waktu: $('addWaktu').value
+      });
+      if (!data.ok) { showToast(data.error); return; }
+      closeModal();
+      showToast(data.message);
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Transaksi';
+    }
+  });
+}
+
+function openEditTxModal(tx) {
+  openModal('Ubah Transaksi',
+    '<label class="lbl" style="margin-top:0;">Arah</label>' +
+    '<div id="mArahChips" class="chips" style="margin-bottom:4px;">' +
+      '<button type="button" class="chip' + (tx.arah === 'MASUK' ? ' active' : '') + '" data-marah="MASUK">Masuk (+)</button>' +
+      '<button type="button" class="chip' + (tx.arah === 'KELUAR' ? ' active' : '') + '" data-marah="KELUAR">Keluar (-)</button>' +
+    '</div>' +
+    '<label class="lbl">Nominal (Rp)</label>' +
+    '<input id="mNominal" type="number" inputmode="numeric" value="' + escapeHtml(tx.nominal) + '">' +
+    '<label class="lbl">Dompet / Aplikasi</label>' +
+    '<input id="mApp" type="text" maxlength="32" value="' + escapeHtml(tx.aplikasi || '') + '">' +
+    '<label class="lbl">Nama / Pihak</label>' +
+    '<input id="mNama" type="text" maxlength="50" value="' + escapeHtml(tx.nama || '') + '" placeholder="Opsional">' +
+    ((tx.judul || tx.teks)
+      ? '<div class="orig-box"><b>Teks asli:</b><br>' + escapeHtml(tx.judul || '') + (tx.teks ? ' — ' + escapeHtml(tx.teks) : '') + '</div>'
+      : '') +
+    '<button id="mDoUpdateTx" type="button" class="btn btn-primary btn-block" style="margin-top:12px;">Simpan Perubahan</button>'
+  );
+
+  let arahPilih = tx.arah;
+  $('mArahChips').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-marah]');
+    if (!b) return;
+    arahPilih = b.dataset.marah;
+    $('mArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+  });
+  $('mDoUpdateTx').addEventListener('click', async () => {
+    const btn = $('mDoUpdateTx');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    try {
+      const data = await apiCall({
+        action: 'update_tx',
+        sidikJari: tx.sidikJari,
+        arah: arahPilih,
+        nominal: $('mNominal').value,
+        aplikasi: $('mApp').value.trim(),
+        nama: $('mNama').value.trim()
+      });
+      if (!data.ok) return showToast(data.error);
+      closeModal();
+      showToast(data.message);
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Perubahan';
+    }
+  });
+}
+
+function openConfirmLogModal(sj, arah, defaultNominal, titleText) {
+  openModal('Konfirmasi sebagai ' + arah,
+    '<p class="muted" style="margin-top:0;">' + escapeHtml(titleText || 'Masukkan nominal transaksi untuk mencatat notifikasi ini.') + '</p>' +
+    '<label class="lbl">Nominal (Rp)</label>' +
+    '<input id="mLogNom" type="number" inputmode="numeric" value="' + (defaultNominal > 0 ? escapeHtml(defaultNominal) : '') + '" placeholder="Contoh: 50000">' +
+    '<button id="mDoConfirmLog" type="button" class="btn btn-block ' + (arah === 'MASUK' ? 'btn-green' : 'btn-danger') + '" style="margin-top:12px;">Catat sebagai ' + arah + '</button>'
+  );
+  $('mDoConfirmLog').addEventListener('click', async () => {
+    const nom = Number($('mLogNom').value);
+    if (!nom || nom <= 0) return showToast('Nominal harus lebih dari 0.');
+    const btn = $('mDoConfirmLog');
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+    try {
+      const data = await apiCall({ action: 'confirm_log', sidikJari: sj, arah: arah, nominal: nom });
+      if (!data.ok) return showToast(data.error);
+      closeModal();
+      showToast(data.message);
+      loadLogs();
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Catat sebagai ' + arah;
+    }
+  });
 }
 
 // ==================== LOG MENTAH ====================
@@ -1114,28 +1539,38 @@ function renderLogs() {
   $('logList').innerHTML = state.logs.map((l, i) => {
     let bCls = 'b-neutral';
     if (l.status === 'TRANSAKSI') bCls = 'b-masuk';
-    else if (l.status === 'DUPLIKAT') bCls = 'b-warn';
-    else if (l.status === 'PERLU_REVIEW') bCls = 'b-warn';
-    const perluReview = l.status === 'PERLU_REVIEW';
+    else if (l.status === 'DUPLIKAT' || l.status === 'PERLU_REVIEW') bCls = 'b-warn';
     const sj = escapeHtml(l.sidikJari || '');
-    const aksi = perluReview ? (
+    const nom = Number(l.nominalTerdeteksi || 0);
+    const perluReview = l.status === 'PERLU_REVIEW';
+    const bisaPromosi = (l.status === 'NON-TRANSAKSI' || l.status === 'DUPLIKAT' || l.status === 'DIABAIKAN');
+
+    const aksiReview = perluReview ? (
       '<div class="tx-actions">' +
-        '<button type="button" class="btn btn-sm btn-green" data-log-act="confirm" data-arah="MASUK" data-sj="' + sj + '">Ini Masuk</button>' +
-        '<button type="button" class="btn btn-sm btn-danger" data-log-act="confirm" data-arah="KELUAR" data-sj="' + sj + '">Ini Keluar</button>' +
+        '<button type="button" class="btn btn-sm btn-green" data-log-act="confirm" data-arah="MASUK" data-sj="' + sj + '" data-nom="' + nom + '">Ini Masuk</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-log-act="confirm" data-arah="KELUAR" data-sj="' + sj + '" data-nom="' + nom + '">Ini Keluar</button>' +
       '</div>' +
       '<button type="button" class="btn btn-soft btn-sm btn-block" style="margin-top:6px;" data-log-act="ignore" data-sj="' + sj + '">Abaikan (bukan transaksi)</button>'
     ) : '';
+
+    const aksiDetail = bisaPromosi ? (
+      '<div class="tx-actions">' +
+        '<button type="button" class="btn btn-sm btn-masuk-soft" data-log-act="confirm" data-arah="MASUK" data-sj="' + sj + '" data-nom="' + nom + '">+ Catat Masuk</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-log-act="confirm" data-arah="KELUAR" data-sj="' + sj + '" data-nom="' + nom + '">+ Catat Keluar</button>' +
+      '</div>'
+    ) : '';
+
     return '<div class="tx-item" data-toggle-detail="lg-' + i + '">' +
       '<div class="tx-top">' +
         '<div class="tx-left">' +
           '<div style="margin-bottom:4px;"><span class="badge b-app">' + escapeHtml(l.aplikasi) + '</span><span class="badge ' + bCls + '">' + escapeHtml(l.status) + '</span></div>' +
           '<div class="tx-title">' + escapeHtml(l.judul || '(Tanpa judul)') + '</div>' +
-          '<div class="tx-sub">' + escapeHtml(l.waktu) + '</div>' +
+          '<div class="tx-sub">' + escapeHtml(l.waktu) + (nom > 0 ? ' • Terdeteksi ' + formatRp(nom) : '') + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="muted" style="margin-top:4px;">' + escapeHtml(l.keterangan) + '</div>' +
-      '<div id="dt-lg-' + i + '" class="tx-detail hidden">' + escapeHtml(l.teks || '-') + '</div>' +
-      aksi +
+      '<div id="dt-lg-' + i + '" class="tx-detail hidden">' + escapeHtml(l.teks || '-') + aksiDetail + '</div>' +
+      aksiReview +
     '</div>';
   }).join('');
 }
@@ -1225,6 +1660,64 @@ function renderAdminUsers() {
   }).join('');
 }
 
+// ==================== HANDLER AKSI TRANSAKSI (RINGKAS & MUTASI) ====================
+async function handleTxAction(e) {
+  const btn = e.target.closest('button[data-tx-act]');
+  if (!btn) return;
+  e.stopPropagation();
+  const act = btn.dataset.txAct;
+  const sj = btn.dataset.sj;
+
+  if (!sj) {
+    showToast('Transaksi ini lebih lama dari update fitur ubah/hapus, tidak bisa diproses.');
+    return;
+  }
+
+  if (act === 'flip') {
+    const arahBaru = btn.dataset.arah;
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = 'Mengubah...';
+    try {
+      const data = await apiCall({ action: 'update_tx', sidikJari: sj, arah: arahBaru });
+      if (!data.ok) return showToast(data.error);
+      showToast('Arah diubah ke ' + arahBaru + '.');
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  } else if (act === 'edit') {
+    const tx = findTxBySj(sj);
+    if (!tx) return showToast('Data transaksi tidak ditemukan. Segarkan dulu.');
+    openEditTxModal(tx);
+  } else if (act === 'delete') {
+    openModal('Hapus Transaksi?',
+      '<p class="muted" style="margin-top:0;">Catatan transaksi ini akan dihapus permanen dan tidak masuk ke perhitungan Masuk/Keluar lagi.</p>' +
+      '<button id="mDoDeleteTx" type="button" class="btn btn-danger btn-block">Ya, Hapus Transaksi</button>'
+    );
+    $('mDoDeleteTx').addEventListener('click', async () => {
+      const b = $('mDoDeleteTx');
+      b.disabled = true;
+      b.textContent = 'Menghapus...';
+      try {
+        const data = await apiCall({ action: 'delete_tx', sidikJari: sj });
+        if (!data.ok) return showToast(data.error);
+        closeModal();
+        showToast(data.message);
+        loadDashboard({ silent: true });
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        b.disabled = false;
+        b.textContent = 'Ya, Hapus Transaksi';
+      }
+    });
+  }
+}
+
 // ==================== EVENT LISTENERS ====================
 function bindEvents() {
   // Auth toggle
@@ -1258,7 +1751,7 @@ function bindEvents() {
     $('serverBox').classList.add('hidden');
   });
 
-  // Login
+  // Login (1 round-trip dengan data dashboard!)
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('loginBtn');
@@ -1270,7 +1763,9 @@ function bindEvents() {
         action: 'login',
         username: $('loginUser').value.trim(),
         password: $('loginPass').value,
-        deviceLabel: navigator.userAgent.slice(0, 50)
+        deviceLabel: navigator.userAgent.slice(0, 50),
+        includeDashboard: true,
+        period: state.period
       });
       if (!data.ok) {
         showAuthMsg(data.error || 'Gagal login.', false);
@@ -1279,7 +1774,14 @@ function bindEvents() {
         state.user = data.user;
         localStorage.setItem(KEY_SESSION, state.session);
         $('loginPass').value = '';
-        await loadDashboard();
+        if (data.dashboard && data.dashboard.ok) {
+          state.lastFetchAt = Date.now();
+          saveCache(state.period, data.dashboard, data.user);
+          renderAllDashboard(data.dashboard);
+        } else {
+          showSkeletonApp(data.user);
+          await loadDashboard();
+        }
         switchTab('ringkas');
       }
     } catch (err) {
@@ -1319,16 +1821,27 @@ function bindEvents() {
     }
   });
 
-  // Nav & Refresh
+  // Nav & Top actions
   document.querySelectorAll('.bnav button[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+  $('hdrAddBtn').addEventListener('click', openAddTxModal);
   $('hdrRefreshBtn').addEventListener('click', () => {
-    loadDashboard();
+    loadDashboard({ silent: true });
     if (state.tab === 'log') loadLogs();
     if (state.tab === 'admin' && state.user && state.user.role === 'ADMIN') loadAdminUsers();
   });
   $('seeAllTxBtn').addEventListener('click', () => switchTab('mutasi'));
+
+  // Banner Perlu Review -> langsung lompat ke Log filter PERLU_REVIEW
+  $('reviewBanner').addEventListener('click', () => {
+    state.logStatus = 'PERLU_REVIEW';
+    $('logStatusChips').querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.status === 'PERLU_REVIEW');
+    });
+    state.logLoaded = false;
+    switchTab('log');
+  });
 
   // Period Chips
   $('periodChips').addEventListener('click', (e) => {
@@ -1363,6 +1876,10 @@ function bindEvents() {
     if (d) d.classList.toggle('hidden');
   });
 
+  // Aksi transaksi (Flip / Edit / Hapus) — aktif di Ringkas (Mutasi Terbaru) & Mutasi!
+  $('recentTxList').addEventListener('click', handleTxAction);
+  $('txList').addEventListener('click', handleTxAction);
+
   // Mutasi filters (search input NOT re-rendered -> keyboard stays open!)
   $('txSearch').addEventListener('input', (e) => {
     state.txSearch = e.target.value;
@@ -1380,65 +1897,6 @@ function bindEvents() {
     renderTxList();
   });
 
-  // Edit / hapus transaksi manual
-  $('txList').addEventListener('click', async (e) => {
-    const btn = e.target.closest('button[data-tx-act]');
-    if (!btn) return;
-    e.stopPropagation(); // jangan ikut toggle detail
-    const act = btn.dataset.txAct;
-    const sj = btn.dataset.sj;
-
-    if (!sj) {
-      showToast('Transaksi ini lebih lama dari update fitur ubah/hapus, tidak bisa diproses.');
-      return;
-    }
-
-    if (act === 'edit') {
-      const arahLama = btn.dataset.arah;
-      const nominalLama = btn.dataset.nominal;
-      openModal('Ubah Transaksi',
-        '<label class="lbl" style="margin-top:0;">Arah</label>' +
-        '<div id="mArahChips" class="chips" style="margin-bottom:0;">' +
-          '<button type="button" class="chip' + (arahLama === 'MASUK' ? ' active' : '') + '" data-marah="MASUK">Masuk</button>' +
-          '<button type="button" class="chip' + (arahLama === 'KELUAR' ? ' active' : '') + '" data-marah="KELUAR">Keluar</button>' +
-        '</div>' +
-        '<label class="lbl">Nominal (Rp)</label>' +
-        '<input id="mNominal" type="number" inputmode="numeric" value="' + escapeHtml(nominalLama) + '">' +
-        '<button id="mDoUpdateTx" type="button" class="btn btn-primary btn-block" style="margin-top:12px;">Simpan Perubahan</button>'
-      );
-      let arahPilih = arahLama;
-      $('mArahChips').addEventListener('click', (ev) => {
-        const b = ev.target.closest('button[data-marah]');
-        if (!b) return;
-        arahPilih = b.dataset.marah;
-        $('mArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
-      });
-      $('mDoUpdateTx').addEventListener('click', async () => {
-        try {
-          const data = await apiCall({ action: 'update_tx', sidikJari: sj, arah: arahPilih, nominal: $('mNominal').value });
-          if (!data.ok) return showToast(data.error);
-          closeModal();
-          showToast(data.message);
-          loadDashboard();
-        } catch (err) { showToast(err.message); }
-      });
-    } else if (act === 'delete') {
-      openModal('Hapus Transaksi?',
-        '<p class="muted" style="margin-top:0;">Catatan transaksi ini akan dihapus permanen dan tidak masuk ke perhitungan Masuk/Keluar lagi.</p>' +
-        '<button id="mDoDeleteTx" type="button" class="btn btn-danger btn-block">Ya, Hapus Transaksi</button>'
-      );
-      $('mDoDeleteTx').addEventListener('click', async () => {
-        try {
-          const data = await apiCall({ action: 'delete_tx', sidikJari: sj });
-          if (!data.ok) return showToast(data.error);
-          closeModal();
-          showToast(data.message);
-          loadDashboard();
-        } catch (err) { showToast(err.message); }
-      });
-    }
-  });
-
   // Copy buttons
   $('copyRekapBtn').addEventListener('click', () => {
     const list = getFilteredTx();
@@ -1453,7 +1911,7 @@ function bindEvents() {
     out += 'Jumlah: ' + list.length + ' transaksi\n\n';
     list.slice(0, 40).forEach((t) => {
       out += (t.arah === 'MASUK' ? '[+]' : '[-]') + ' ' + formatRp(t.nominal) + ' • ' + t.aplikasi +
-        (t.nama ? ' (' + t.nama + ')' : '') + ' • ' + t.waktu.slice(0, 16) + '\n';
+        (t.nama ? ' (' + t.nama + ')' : '') + ' • ' + (t.waktu || '').slice(0, 16) + '\n';
     });
     if (list.length > 40) out += '...dan ' + (list.length - 40) + ' lainnya.';
     copyText(out.trim(), 'Rekap WA disalin!');
@@ -1461,10 +1919,10 @@ function bindEvents() {
 
   $('copyTsvBtn').addEventListener('click', () => {
     const list = getFilteredTx();
-    const lines = ['Waktu\tAplikasi\tArah\tNominal\tNama\tRef ID\tJudul\tTeks Notifikasi'];
+    const lines = ['Waktu\tAplikasi\tArah\tNominal\tNama\tRef ID\tSumber\tJudul\tTeks Notifikasi'];
     const clean = (v) => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
     list.forEach((t) => {
-      lines.push([t.waktu, t.aplikasi, t.arah, t.nominal, t.nama, t.refId, t.judul, t.teks].map(clean).join('\t'));
+      lines.push([t.waktu, t.aplikasi, t.arah, t.nominal, t.nama, t.refId, t.sumber || '', t.judul, t.teks].map(clean).join('\t'));
     });
     copyText(lines.join('\n'), 'Tabel disalin (siap tempel ke Sheets/Excel)!');
   });
@@ -1479,39 +1937,65 @@ function bindEvents() {
     loadLogs();
   });
 
-  // Konfirmasi / abaikan item "Perlu Review"
+  // Konfirmasi / abaikan item Log Mentah
   $('logList').addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-log-act]');
     if (!btn) return;
-    e.stopPropagation(); // jangan ikut toggle detail
+    e.stopPropagation();
     const act = btn.dataset.logAct;
     const sj = btn.dataset.sj;
+    const nom = Number(btn.dataset.nom || 0);
+
+    if (act === 'confirm' && (!nom || nom <= 0)) {
+      openConfirmLogModal(sj, btn.dataset.arah, 0, 'Nominal tidak terdeteksi otomatis. Ketik nominalnya di bawah:');
+      return;
+    }
+
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = 'Memproses...';
     try {
       let data;
       if (act === 'confirm') {
         data = await apiCall({ action: 'confirm_log', sidikJari: sj, arah: btn.dataset.arah });
+        if (data && data.needNominal) {
+          openConfirmLogModal(sj, btn.dataset.arah, 0, data.error);
+          return;
+        }
       } else if (act === 'ignore') {
         data = await apiCall({ action: 'ignore_log', sidikJari: sj });
       }
       if (!data || !data.ok) return showToast((data && data.error) || 'Gagal memproses.');
       showToast(data.message);
       loadLogs();
-      loadDashboard();
-    } catch (err) { showToast(err.message); }
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
   });
 
   // Akun actions
   $('saveDashBtn').addEventListener('click', async () => {
     const nama = $('editDashName').value.trim();
     if (!nama) return showToast('Nama dashboard tidak boleh kosong.');
+    const btn = $('saveDashBtn');
+    btn.disabled = true;
     try {
       const data = await apiCall({ action: 'update_profile', namaDashboard: nama });
       if (!data.ok) return showToast(data.error || 'Gagal menyimpan.');
       state.user = data.user;
+      saveCache(state.period, state.dashData, state.user);
       renderHeader();
       renderAkun();
       showToast('Nama dashboard disimpan.');
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $('copyMacroUrlBtn').addEventListener('click', () => copyText(getApiUrl(), 'URL /exec disalin!'));
@@ -1523,14 +2007,21 @@ function bindEvents() {
       '<button id="confirmResetMyTok" type="button" class="btn btn-danger btn-block">Ya, Reset Token Sekarang</button>'
     );
     $('confirmResetMyTok').addEventListener('click', async () => {
+      const b = $('confirmResetMyTok');
+      b.disabled = true;
       try {
         const data = await apiCall({ action: 'reset_my_macro_token' });
         if (!data.ok) return showToast(data.error);
         state.user.macroToken = data.macroToken;
+        saveCache(state.period, state.dashData, state.user);
         renderAkun();
         closeModal();
         showToast('Token berhasil direset.');
-      } catch (err) { showToast(err.message); }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        b.disabled = false;
+      }
     });
   });
 
@@ -1540,12 +2031,18 @@ function bindEvents() {
     const n2 = $('newPass2').value;
     if (!o || n1.length < 6) return showToast('Isi password lama & baru (min. 6 karakter).');
     if (n1 !== n2) return showToast('Konfirmasi password baru tidak sama.');
+    const btn = $('changePassBtn');
+    btn.disabled = true;
     try {
       const data = await apiCall({ action: 'change_password', oldPassword: o, newPassword: n1 });
       if (!data.ok) return showToast(data.error);
       $('oldPass').value = ''; $('newPass').value = ''; $('newPass2').value = '';
       showToast('Password berhasil diubah.');
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $('logoutBtn').addEventListener('click', async () => {
@@ -1619,12 +2116,17 @@ function bindEvents() {
     const uname = btn.dataset.uname;
 
     if (act === 'setStatus') {
+      btn.disabled = true;
       try {
         const data = await apiCall({ action: 'admin_set_status', targetUserId: uid, status: btn.dataset.status });
         if (!data.ok) return showToast(data.error);
         showToast(data.message);
         loadAdminUsers();
-      } catch (err) { showToast(err.message); }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
     } else if (act === 'resetPass') {
       openModal('Reset Password @' + uname,
         '<label class="lbl" style="margin-top:0;">Password Baru (min. 6 karakter)</label>' +
@@ -1632,12 +2134,18 @@ function bindEvents() {
         '<button id="mDoResetPass" type="button" class="btn btn-primary btn-block" style="margin-top:12px;">Simpan Password Baru</button>'
       );
       $('mDoResetPass').addEventListener('click', async () => {
+        const b = $('mDoResetPass');
+        b.disabled = true;
         try {
           const data = await apiCall({ action: 'admin_reset_password', targetUserId: uid, newPassword: $('mNewPass').value });
           if (!data.ok) return showToast(data.error);
           closeModal();
           showToast(data.message);
-        } catch (err) { showToast(err.message); }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          b.disabled = false;
+        }
       });
     } else if (act === 'resetTok') {
       openModal('Reset Token @' + uname + '?',
@@ -1645,6 +2153,8 @@ function bindEvents() {
         '<button id="mDoResetTok" type="button" class="btn btn-danger btn-block">Ya, Reset Token</button>'
       );
       $('mDoResetTok').addEventListener('click', async () => {
+        const b = $('mDoResetTok');
+        b.disabled = true;
         try {
           const data = await apiCall({ action: 'admin_reset_macro_token', targetUserId: uid });
           if (!data.ok) return showToast(data.error);
@@ -1652,9 +2162,14 @@ function bindEvents() {
           showToast(data.message);
           if (state.user && uid === state.user.userId) {
             state.user.macroToken = data.macroToken;
+            saveCache(state.period, state.dashData, state.user);
             renderAkun();
           }
-        } catch (err) { showToast(err.message); }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          b.disabled = false;
+        }
       });
     } else if (act === 'copyWa') {
       const link = location.origin + location.pathname;
@@ -1666,14 +2181,26 @@ function bindEvents() {
     }
   });
 
-  // Modal close
+  // Auto-refresh saat kembali ke aplikasi (setelah >30 detik)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.session && getApiUrl() && !state.isSyncing) {
+      if (Date.now() - state.lastFetchAt > AUTO_REFRESH_MS) {
+        loadDashboard({ silent: true });
+      }
+    }
+  });
+
+  // Modal close (klik luar atau tombol Escape)
   $('modalCloseBtn').addEventListener('click', closeModal);
   $('modalRoot').addEventListener('click', (e) => {
     if (e.target === $('modalRoot')) closeModal();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('modalRoot').classList.contains('hidden')) closeModal();
+  });
 }
 
-// ==================== BOOT ====================
+// ==================== BOOT INSTAN ====================
 bindEvents();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1681,7 +2208,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 if (state.session && getApiUrl()) {
-  loadDashboard();
+  const cachedUser = loadCachedUser();
+  const cachedDash = loadCachedDash(state.period);
+  if (cachedDash) {
+    if (cachedUser && !cachedDash.user) cachedDash.user = cachedUser;
+    renderAllDashboard(cachedDash);
+    loadDashboard({ silent: true });
+  } else {
+    showSkeletonApp(cachedUser);
+    loadDashboard({ silent: true });
+  }
 } else if (!getApiUrl()) {
   $('serverBox').classList.remove('hidden');
 }
