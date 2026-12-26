@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sipat-saku-art-v2';
+const CACHE_NAME = 'sipat-saku-art-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.jpg'];
 
 self.addEventListener('install', (event) => {

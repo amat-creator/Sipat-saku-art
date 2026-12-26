@@ -355,6 +355,83 @@
     .c-masuk { color: var(--masuk); }
     .c-keluar { color: var(--keluar); }
     .c-warn { color: var(--warn); }
+    .c-pindah { color: #4f46e5; }
+    .b-pindah { background: #eef2ff; color: #4f46e5; }
+    .btn-pindah-soft { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
+
+    /* Dompet Saya Carousel */
+    .wallet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .wallet-total-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .wallet-total-val { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .wallet-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .wallet-scroll::-webkit-scrollbar { display: none; }
+    .wallet-card {
+      flex-shrink: 0;
+      min-width: 146px;
+      max-width: 185px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px 13px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease;
+    }
+    .wallet-card:active { transform: scale(0.97); }
+    .wallet-card.is-add {
+      min-width: 112px;
+      background: var(--primary-soft);
+      border: 1px dashed #93c5fd;
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+    .w-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .w-bal {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 4px 0 3px;
+      white-space: nowrap;
+    }
+    .w-hint { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .w-hint.unset { color: var(--warn); }
+    .wallet-breakdown {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin: 10px 0;
+    }
+    .wb-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .wb-row.total { border-top: 1px dashed var(--line); margin-top: 5px; padding-top: 7px; font-weight: 800; font-size: 14px; }
 
     /* Filter Summary Pill */
     .filter-sum {
@@ -644,6 +721,23 @@
   <main class="container">
     <!-- TAB 1: RINGKAS -->
     <section id="viewRingkas">
+      <!-- KARTU DOMPET SAYA -->
+      <div class="card" style="padding:14px 14px 10px;">
+        <div class="wallet-head">
+          <div>
+            <div class="wallet-total-lbl">Total Saldo Dompet</div>
+            <div id="totalSaldoVal" class="wallet-total-val">Rp 0</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="quickTransferBtn" type="button" class="btn btn-pindah-soft btn-sm">⇄ Pindah</button>
+            <button id="quickAddWalletBtn" type="button" class="btn btn-soft btn-sm">+ Dompet</button>
+          </div>
+        </div>
+        <div id="walletList" class="wallet-scroll">
+          <div class="muted" style="padding:8px 2px;">Memuat dompet...</div>
+        </div>
+      </div>
+
       <div id="periodChips" class="chips">
         <button type="button" class="chip" data-period="hari">Hari Ini</button>
         <button type="button" class="chip active" data-period="bulan">Bulan Ini</button>
@@ -671,7 +765,7 @@
       </div>
 
       <div class="card hero-card">
-        <div class="hero-label">Selisih (Masuk - Keluar)</div>
+        <div class="hero-label">Selisih Arus Kas (Masuk − Keluar)</div>
         <div id="sumSelisih" class="hero-val">Rp 0</div>
         <div id="sumCount" class="hero-sub">0 transaksi</div>
       </div>
@@ -687,8 +781,10 @@
         </div>
       </div>
 
+      <div id="transferNote" class="note-strip hidden"></div>
+
       <div class="note-strip">
-        Catatan: Angka dihitung dari <b>notifikasi</b> yang masuk &amp; catatan manual (arus kas), bukan saldo asli rekening. Jika ada arah yang terbalik, ketuk transaksi lalu pilih <b>Ubah ke MASUK / KELUAR</b>.
+        Tips: Ketuk kartu di <b>Dompet Saya</b> untuk mengisi/koreksi saldo asli atau catat transaksi langsung ke dompet itu. <b>Pindah Dompet</b> mengubah saldo masing-masing tanpa mengacaukan Total Masuk / Keluar.
       </div>
 
       <div class="card">
@@ -718,6 +814,7 @@
           <button type="button" class="chip active" data-arah="">Semua Arah</button>
           <button type="button" class="chip" data-arah="MASUK">Masuk</button>
           <button type="button" class="chip" data-arah="KELUAR">Keluar</button>
+          <button type="button" class="chip" data-arah="PINDAH">Pindah</button>
         </div>
         <div class="grid-2" style="margin-top:9px;">
           <button id="copyRekapBtn" type="button" class="btn btn-soft btn-sm">Salin Rekap (WA)</button>
@@ -1134,6 +1231,7 @@ function renderAllDashboard(data) {
   $('navAdminBtn').classList.toggle('hidden', !state.user || state.user.role !== 'ADMIN');
 
   renderHeader();
+  renderWallets();
   renderSummary();
   renderAppDropdown();
   renderTxList();
@@ -1151,14 +1249,17 @@ function showSkeletonApp(cachedUser) {
     renderAkun();
   }
   $('hdrSub').textContent = 'Memuat data terbaru...';
+  $('totalSaldoVal').classList.add('skeleton');
   $('sumSelisih').classList.add('skeleton');
   $('sumMasuk').classList.add('skeleton');
   $('sumKeluar').classList.add('skeleton');
+  $('walletList').innerHTML = '<div class="muted" style="padding:8px 2px;">Memuat dompet...</div>';
   $('recentTxList').innerHTML = '<div class="empty">Memuat mutasi terbaru...</div>';
   $('perAppList').innerHTML = '<div class="empty">Memuat rekap...</div>';
 }
 
 function clearSkeletons() {
+  $('totalSaldoVal').classList.remove('skeleton');
   $('sumSelisih').classList.remove('skeleton');
   $('sumMasuk').classList.remove('skeleton');
   $('sumKeluar').classList.remove('skeleton');
@@ -1233,6 +1334,69 @@ function renderHeader() {
   $('hdrSub').textContent = '@' + u.username + (t ? ' • Update ' + t + ' WITA' : '');
 }
 
+function getWallets() {
+  return (state.dashData && Array.isArray(state.dashData.wallets)) ? state.dashData.wallets : [];
+}
+
+function findWallet(name) {
+  const lower = String(name || '').toLowerCase();
+  return getWallets().find((w) => String(w.app || '').toLowerCase() === lower) || null;
+}
+
+function buildWalletOptionsHtml(selectedName, opts) {
+  const allowNew = !!(opts && opts.allowNew);
+  const showBal = !!(opts && opts.showBal);
+  const wallets = getWallets();
+  const names = wallets.map((w) => w.app);
+  // Pastikan dompet dasar tetap mudah dipilih bila daftar masih kosong
+  if (!names.length) {
+    ['Tunai', 'DANA', 'GoPay', 'ShopeePay', 'BRImo', 'BCA', 'SeaBank', 'Jago'].forEach((n) => names.push(n));
+  }
+  const selLower = String(selectedName || '').toLowerCase();
+  let matched = false;
+  let html = '';
+  names.forEach((n) => {
+    const isSel = selLower && n.toLowerCase() === selLower;
+    if (isSel) matched = true;
+    const w = showBal ? findWallet(n) : null;
+    const label = w ? (n + ' (' + formatRp(w.saldo) + ')') : n;
+    html += '<option value="' + escapeHtml(n) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+  });
+  if (selectedName && !matched) {
+    html = '<option value="' + escapeHtml(selectedName) + '" selected>' + escapeHtml(selectedName) + '</option>' + html;
+  }
+  if (allowNew) {
+    html += '<option value="__NEW__">+ Ketik dompet baru...</option>';
+  }
+  return html;
+}
+
+function renderWallets() {
+  const d = state.dashData;
+  if (!d) return;
+  const wallets = getWallets();
+  const total = (d.totalSaldo !== undefined) ? d.totalSaldo : wallets.reduce((a, w) => a + (Number(w.saldo) || 0), 0);
+  $('totalSaldoVal').textContent = formatRp(total);
+  $('totalSaldoVal').className = 'wallet-total-val ' + (total < 0 ? 'c-keluar' : '');
+
+  let html = wallets.map((w) => {
+    const hint = w.hasConfig ? 'Saldo aktif' : 'Ketuk atur saldo';
+    const hintCls = w.hasConfig ? 'w-hint' : 'w-hint unset';
+    return '<button type="button" class="wallet-card" data-open-wallet="' + escapeHtml(w.app) + '">' +
+      '<div class="w-name">' + escapeHtml(w.app) + '</div>' +
+      '<div class="w-bal ' + (w.saldo < 0 ? 'c-keluar' : '') + '">' + formatRp(w.saldo) + '</div>' +
+      '<div class="' + hintCls + '">' + hint + '</div>' +
+    '</button>';
+  }).join('');
+
+  html += '<button type="button" class="wallet-card is-add" data-open-wallet="__NEW__">' +
+    '<span style="font-size:18px; line-height:1;">+</span>' +
+    '<span>Tambah Dompet</span>' +
+  '</button>';
+
+  $('walletList').innerHTML = html;
+}
+
 function renderSummary() {
   const d = state.dashData;
   if (!d) return;
@@ -1242,6 +1406,14 @@ function renderSummary() {
   $('sumMasuk').textContent = formatRp(s.masuk);
   $('sumKeluar').textContent = formatRp(s.keluar);
   $('sumCount').textContent = s.count + ' transaksi • Hari ini ' + d.summary.hari.count + ' • Bulan ini ' + d.summary.bulan.count;
+
+  const trNote = $('transferNote');
+  if (s.transferCount > 0) {
+    trNote.innerHTML = '⇄ Ada <b>' + s.transferCount + '</b> pindah dompet internal senilai <b>' + formatRp(s.transfer) + '</b> (saldo dompet ikut berubah, tidak dihitung sebagai Masuk/Keluar).';
+    trNote.classList.remove('hidden');
+  } else {
+    trNote.classList.add('hidden');
+  }
 
   // Per Aplikasi
   const apps = d.perAplikasi || [];
@@ -1276,18 +1448,22 @@ function renderAppDropdown() {
   const sel = $('txAppFilter');
   const current = state.txApp;
   const list = (state.dashData && state.dashData.appsList) || [];
-  sel.innerHTML = '<option value="">Semua Aplikasi</option>' +
-    list.map((a) => '<option value="' + escapeHtml(a) + '"' + (a === current ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('');
+  sel.innerHTML = '<option value="">Semua Aplikasi / Dompet</option>' +
+    list.map((a) => '<option value="' + escapeHtml(a) + '"' + (a.toLowerCase() === current.toLowerCase() ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('');
 }
 
 function getFilteredTx() {
   const all = (state.dashData && state.dashData.transaksi) || [];
   const q = state.txSearch.toLowerCase().trim();
   return all.filter((t) => {
-    if (state.txApp && t.aplikasi !== state.txApp) return false;
-    if (state.txArah && t.arah !== state.txArah) return false;
+    if (state.txApp && String(t.aplikasi || '').toLowerCase() !== state.txApp.toLowerCase()) return false;
+    if (state.txArah === 'PINDAH') {
+      if (t.arah !== 'PINDAH_MASUK' && t.arah !== 'PINDAH_KELUAR') return false;
+    } else if (state.txArah && t.arah !== state.txArah) {
+      return false;
+    }
     if (q) {
-      const hay = (t.aplikasi + ' ' + t.nama + ' ' + t.judul + ' ' + t.teks + ' ' + t.refId + ' ' + t.nominal + ' ' + t.waktu + ' ' + (t.sumber || '')).toLowerCase();
+      const hay = (t.aplikasi + ' ' + t.nama + ' ' + t.judul + ' ' + t.teks + ' ' + t.refId + ' ' + t.nominal + ' ' + t.waktu + ' ' + (t.sumber || '') + ' ' + t.arah).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1296,25 +1472,44 @@ function getFilteredTx() {
 
 function txCardHtml(t, uid) {
   const isMasuk = t.arah === 'MASUK';
-  const sign = isMasuk ? '+' : '-';
-  const mainTitle = t.nama ? t.nama : (t.judul || t.aplikasi);
+  const isPindahMasuk = t.arah === 'PINDAH_MASUK';
+  const isPindahKeluar = t.arah === 'PINDAH_KELUAR';
+  const isPindah = isPindahMasuk || isPindahKeluar;
+
+  let badgeCls = isMasuk ? 'b-masuk' : 'b-keluar';
+  let badgeTxt = t.arah;
+  let amtCls = isMasuk ? 'c-masuk' : 'c-keluar';
+  let sign = isMasuk ? '+' : '-';
+
+  if (isPindah) {
+    badgeCls = 'b-pindah';
+    badgeTxt = isPindahMasuk ? '⇄ PINDAH MASUK' : '⇄ PINDAH KELUAR';
+    amtCls = 'c-pindah';
+    sign = isPindahMasuk ? '+' : '-';
+  }
+
+  const mainTitle = isPindah ? (t.judul || t.nama || t.aplikasi) : (t.nama ? t.nama : (t.judul || t.aplikasi));
   const sj = escapeHtml(t.sidikJari || '');
   const arahLawan = isMasuk ? 'KELUAR' : 'MASUK';
   const isManual = String(t.sumber || '').toLowerCase() === 'manual';
+
+  const flipBtn = isPindah
+    ? ''
+    : '<button type="button" class="btn btn-sm ' + (isMasuk ? 'btn-danger' : 'btn-masuk-soft') + '" data-tx-act="flip" data-sj="' + sj + '" data-arah="' + arahLawan + '">⇄ Jadi ' + arahLawan + '</button>';
 
   return '<div class="tx-item" data-toggle-detail="' + escapeHtml(uid) + '">' +
     '<div class="tx-top">' +
       '<div class="tx-left">' +
         '<div style="margin-bottom:4px;">' +
           '<span class="badge b-app">' + escapeHtml(t.aplikasi) + '</span>' +
-          '<span class="badge ' + (isMasuk ? 'b-masuk' : 'b-keluar') + '">' + escapeHtml(t.arah) + '</span>' +
-          (isManual ? '<span class="badge b-neutral">Manual</span>' : '') +
+          '<span class="badge ' + badgeCls + '">' + escapeHtml(badgeTxt) + '</span>' +
+          (isManual && !isPindah ? '<span class="badge b-neutral">Manual</span>' : '') +
         '</div>' +
         '<div class="tx-title">' + escapeHtml(mainTitle) + '</div>' +
         '<div class="tx-sub">' + escapeHtml((t.waktu || '').slice(0, 16)) + (t.refId ? ' • Ref ' + escapeHtml(t.refId) : '') + '</div>' +
       '</div>' +
       '<div class="tx-right">' +
-        '<div class="tx-amt ' + (isMasuk ? 'c-masuk' : 'c-keluar') + '">' + sign + formatRp(t.nominal) + '</div>' +
+        '<div class="tx-amt ' + amtCls + '">' + sign + formatRp(t.nominal) + '</div>' +
         '<div class="muted" style="font-size:10.5px;">Ketuk detail</div>' +
       '</div>' +
     '</div>' +
@@ -1324,7 +1519,7 @@ function txCardHtml(t, uid) {
       (t.nama ? '<div style="margin-top:4px;"><b>Nama/Pihak:</b> ' + escapeHtml(t.nama) + '</div>' : '') +
       (t.refId ? '<div style="margin-top:4px;"><b>Ref ID:</b> ' + escapeHtml(t.refId) + '</div>' : '') +
       '<div class="tx-actions">' +
-        '<button type="button" class="btn btn-sm ' + (isMasuk ? 'btn-danger' : 'btn-masuk-soft') + '" data-tx-act="flip" data-sj="' + sj + '" data-arah="' + arahLawan + '">⇄ Jadi ' + arahLawan + '</button>' +
+        flipBtn +
         '<button type="button" class="btn btn-soft btn-sm" data-tx-act="edit" data-sj="' + sj + '">✏️ Ubah</button>' +
         '<button type="button" class="btn btn-danger btn-sm" data-tx-act="delete" data-sj="' + sj + '">🗑️ Hapus</button>' +
       '</div>' +
@@ -1338,9 +1533,12 @@ function renderTxList() {
   $('txCountLabel').textContent = list.length + ' transaksi ditampilkan';
 
   const sumBox = $('txFilterSum');
-  if (list.length > 0 && hasFilter) {
+  if (list.length > 0 && hasFilter && state.txArah !== 'PINDAH') {
     let masuk = 0, keluar = 0;
-    list.forEach((t) => { if (t.arah === 'MASUK') masuk += t.nominal; else keluar += t.nominal; });
+    list.forEach((t) => {
+      if (t.arah === 'MASUK') masuk += t.nominal;
+      else if (t.arah === 'KELUAR') keluar += t.nominal;
+    });
     const sel = masuk - keluar;
     $('fsMasuk').textContent = formatRp(masuk);
     $('fsKeluar').textContent = formatRp(keluar);
@@ -1367,59 +1565,256 @@ function renderTxList() {
   $('txList').innerHTML = list.map((t, idx) => txCardHtml(t, 'tx-' + idx)).join('');
 }
 
-// ==================== MODALS: CATAT MANUAL & EDIT ====================
-function openAddTxModal() {
-  const apps = ['Tunai', 'DANA', 'GoPay', 'ShopeePay', 'BRImo', 'BCA', 'SeaBank', 'Jago'];
-  openModal('Catat Transaksi Manual',
-    '<label class="lbl" style="margin-top:0;">Arah Transaksi</label>' +
-    '<div id="addArahChips" class="chips" style="margin-bottom:4px;">' +
-      '<button type="button" class="chip active" data-aarah="MASUK">Masuk (+)</button>' +
-      '<button type="button" class="chip" data-aarah="KELUAR">Keluar (-)</button>' +
+// ==================== MODALS: DOMPET SAYA ====================
+function openWalletDetailModal(w) {
+  openModal('Dompet: ' + w.app,
+    '<div style="text-align:center; margin-bottom:6px;">' +
+      '<div class="muted">Saldo Dompet Saat Ini</div>' +
+      '<div style="font-size:26px; font-weight:800; margin-top:2px;" class="' + (w.saldo < 0 ? 'c-keluar' : '') + '">' + formatRp(w.saldo) + '</div>' +
+      (w.catatan ? '<div class="muted">' + escapeHtml(w.catatan) + '</div>' : '') +
     '</div>' +
-    '<label class="lbl">Nominal (Rp)</label>' +
-    '<input id="addNominal" type="number" inputmode="numeric" placeholder="Contoh: 50000">' +
-    '<label class="lbl">Dompet / Aplikasi</label>' +
-    '<div id="addAppQuick" class="chips chips-wrap" style="margin-bottom:6px;">' +
-      apps.map((a) => '<button type="button" class="chip chip-sm" data-aapp="' + a + '">' + a + '</button>').join('') +
+    '<div class="wallet-breakdown">' +
+      '<div class="wb-row"><span>Saldo Awal</span><b>' + formatRp(w.saldoAwal) + '</b></div>' +
+      '<div class="wb-row"><span>Total Masuk</span><b class="c-masuk">+' + formatRp(w.masukAll) + '</b></div>' +
+      '<div class="wb-row"><span>Total Keluar</span><b class="c-keluar">-' + formatRp(w.keluarAll) + '</b></div>' +
+      ((w.pindahMasukAll > 0 || w.pindahKeluarAll > 0)
+        ? '<div class="wb-row"><span>Pindah Masuk</span><b class="c-pindah">+' + formatRp(w.pindahMasukAll) + '</b></div>' +
+          '<div class="wb-row"><span>Pindah Keluar</span><b class="c-pindah">-' + formatRp(w.pindahKeluarAll) + '</b></div>'
+        : '') +
+      '<div class="wb-row total"><span>Saldo Akhir</span><span>' + formatRp(w.saldo) + '</span></div>' +
     '</div>' +
-    '<input id="addApp" type="text" maxlength="32" value="Tunai" placeholder="Contoh: Tunai, DANA, BCA">' +
-    '<label class="lbl">Nama / Pihak (opsional)</label>' +
-    '<input id="addNama" type="text" maxlength="50" placeholder="Contoh: Budi / Toko Beras">' +
-    '<label class="lbl">Catatan (opsional)</label>' +
-    '<input id="addCatatan" type="text" maxlength="200" placeholder="Contoh: Bayar belanja / terima cash">' +
-    '<label class="lbl">Waktu</label>' +
-    '<input id="addWaktu" type="datetime-local" value="' + nowDatetimeLocal() + '">' +
-    '<button id="doAddTxBtn" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Simpan Transaksi</button>'
+    '<button id="wEditSaldoBtn" type="button" class="btn btn-primary btn-block">Isi / Koreksi Saldo Asli</button>' +
+    '<div class="grid-2" style="margin-top:8px;">' +
+      '<button id="wAddMasukBtn" type="button" class="btn btn-masuk-soft btn-sm">+ Masuk</button>' +
+      '<button id="wAddKeluarBtn" type="button" class="btn btn-danger btn-sm">− Keluar</button>' +
+    '</div>' +
+    '<div class="grid-2" style="margin-top:8px;">' +
+      '<button id="wTransferBtn" type="button" class="btn btn-pindah-soft btn-sm">⇄ Pindah dari sini</button>' +
+      '<button id="wSeeTxBtn" type="button" class="btn btn-soft btn-sm">Lihat Mutasi</button>' +
+    '</div>' +
+    (w.hasConfig
+      ? '<button id="wDelConfigBtn" type="button" class="btn-link" style="width:100%; margin-top:10px; color:var(--muted);">Hapus pengaturan saldo awal dompet ini</button>'
+      : '')
   );
 
-  let arahPilih = 'MASUK';
-  $('addArahChips').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button[data-aarah]');
-    if (!b) return;
-    arahPilih = b.dataset.aarah;
-    $('addArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+  $('wEditSaldoBtn').addEventListener('click', () => openSetWalletModal(w));
+  $('wAddMasukBtn').addEventListener('click', () => openAddTxModal({ mode: 'MASUK', app: w.app }));
+  $('wAddKeluarBtn').addEventListener('click', () => openAddTxModal({ mode: 'KELUAR', app: w.app }));
+  $('wTransferBtn').addEventListener('click', () => openAddTxModal({ mode: 'PINDAH', from: w.app }));
+  $('wSeeTxBtn').addEventListener('click', () => {
+    closeModal();
+    state.txApp = w.app;
+    $('txAppFilter').value = w.app;
+    renderTxList();
+    switchTab('mutasi');
   });
-  $('addAppQuick').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button[data-aapp]');
+  const delBtn = $('wDelConfigBtn');
+  if (delBtn) {
+    delBtn.addEventListener('click', async () => {
+      delBtn.disabled = true;
+      try {
+        const data = await apiCall({ action: 'delete_wallet', nama: w.app });
+        if (!data.ok) return showToast(data.error);
+        closeModal();
+        showToast(data.message);
+        loadDashboard({ silent: true });
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        delBtn.disabled = false;
+      }
+    });
+  }
+}
+
+function openSetWalletModal(existingWallet) {
+  const isEdit = !!existingWallet;
+  const presets = ['Tunai', 'DANA', 'GoPay', 'ShopeePay', 'BRImo', 'BCA', 'SeaBank', 'Jago', 'Livin Mandiri', 'OVO'];
+  const defaultVal = isEdit ? Math.round(existingWallet.saldo) : '';
+
+  openModal(isEdit ? ('Atur Saldo ' + existingWallet.app) : 'Tambah / Atur Dompet',
+    '<label class="lbl" style="margin-top:0;">Nama Dompet / Rekening</label>' +
+    (!isEdit
+      ? '<div id="wPresets" class="chips chips-wrap" style="margin-bottom:6px;">' +
+          presets.map((p) => '<button type="button" class="chip chip-sm" data-wpre="' + p + '">' + p + '</button>').join('') +
+        '</div>'
+      : '') +
+    '<input id="wNamaInput" type="text" maxlength="32" value="' + (isEdit ? escapeHtml(existingWallet.app) : '') + '" ' + (isEdit ? 'readonly style="opacity:0.75;"' : 'placeholder="Contoh: Tunai, BRI, Kantong Tabungan"') + '>' +
+    '<label class="lbl">Cara Pengisian</label>' +
+    '<div id="wModeChips" class="chips" style="margin-bottom:4px;">' +
+      '<button type="button" class="chip active" data-wmode="target">Saldo Asli Sekarang</button>' +
+      '<button type="button" class="chip" data-wmode="awal">Saldo Awal Saja</button>' +
+    '</div>' +
+    '<div id="wModeHint" class="muted" style="font-size:11.5px; margin-bottom:4px;">Masukkan saldo yang tertera di aplikasi aslimu sekarang. Sistem otomatis menyesuaikan Saldo Awal tanpa menambah mutasi palsu.</div>' +
+    '<label class="lbl" id="wNominalLbl">Saldo Asli Sekarang (Rp)</label>' +
+    '<input id="wNominalInput" type="number" inputmode="numeric" value="' + escapeHtml(defaultVal) + '" placeholder="Contoh: 500000">' +
+    '<label class="lbl">Catatan / No. Rekening (opsional)</label>' +
+    '<input id="wCatatanInput" type="text" maxlength="80" value="' + (isEdit ? escapeHtml(existingWallet.catatan || '') : '') + '" placeholder="Opsional, mis. Rek utama">' +
+    '<button id="wSaveBtn" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Simpan Saldo Dompet</button>'
+  );
+
+  let mode = 'target';
+  const preWrap = $('wPresets');
+  if (preWrap) {
+    preWrap.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-wpre]');
+      if (!b) return;
+      $('wNamaInput').value = b.dataset.wpre;
+      const found = findWallet(b.dataset.wpre);
+      if (found) $('wNominalInput').value = Math.round(found.saldo);
+    });
+  }
+  $('wModeChips').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-wmode]');
     if (!b) return;
-    $('addApp').value = b.dataset.aapp;
+    mode = b.dataset.wmode;
+    $('wModeChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+    if (mode === 'target') {
+      $('wNominalLbl').textContent = 'Saldo Asli Sekarang (Rp)';
+      $('wModeHint').textContent = 'Masukkan saldo yang tertera di aplikasi aslimu sekarang. Sistem otomatis menyesuaikan Saldo Awal tanpa menambah mutasi palsu.';
+      if (isEdit) $('wNominalInput').value = Math.round(existingWallet.saldo);
+    } else {
+      $('wNominalLbl').textContent = 'Saldo Awal (Rp)';
+      $('wModeHint').textContent = 'Saldo akhir = Saldo Awal + semua transaksi Masuk − Keluar dompet ini.';
+      if (isEdit) $('wNominalInput').value = Math.round(existingWallet.saldoAwal);
+    }
   });
-  $('doAddTxBtn').addEventListener('click', async () => {
-    const nom = Number($('addNominal').value);
-    if (!nom || nom <= 0) return showToast('Masukkan nominal lebih dari 0.');
-    const btn = $('doAddTxBtn');
+  $('wSaveBtn').addEventListener('click', async () => {
+    const nama = $('wNamaInput').value.trim();
+    if (!nama) return showToast('Nama dompet wajib diisi.');
+    const raw = $('wNominalInput').value.trim();
+    const nom = raw === '' ? 0 : Number(raw);
+    if (isNaN(nom)) return showToast('Masukkan angka saldo yang valid.');
+
+    const btn = $('wSaveBtn');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
     try {
       const data = await apiCall({
-        action: 'add_tx',
-        arah: arahPilih,
+        action: 'set_wallet',
+        nama: nama,
+        mode: mode,
         nominal: nom,
-        aplikasi: $('addApp').value.trim() || 'Tunai',
-        nama: $('addNama').value.trim(),
-        catatan: $('addCatatan').value.trim(),
-        waktu: $('addWaktu').value
+        catatan: $('wCatatanInput').value.trim()
       });
+      if (!data.ok) return showToast(data.error);
+      closeModal();
+      showToast(data.message);
+      loadDashboard({ silent: true });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Saldo Dompet';
+    }
+  });
+}
+
+// ==================== MODALS: CATAT MANUAL, PINDAH DOMPET & EDIT ====================
+function openAddTxModal(opts) {
+  const initMode = (opts && opts.mode) || 'MASUK';
+  const initApp = (opts && opts.app) || ((getWallets()[0] && getWallets()[0].app) || 'Tunai');
+  const initFrom = (opts && opts.from) || initApp;
+  const allNames = getWallets().map((w) => w.app);
+  const initTo = (allNames.find((n) => n.toLowerCase() !== initFrom.toLowerCase())) || 'DANA';
+
+  openModal('Catat Transaksi / Pindah Saldo',
+    '<label class="lbl" style="margin-top:0;">Jenis Catatan</label>' +
+    '<div id="addModeChips" class="chips" style="margin-bottom:6px;">' +
+      '<button type="button" class="chip' + (initMode === 'MASUK' ? ' active' : '') + '" data-amode="MASUK">Masuk (+)</button>' +
+      '<button type="button" class="chip' + (initMode === 'KELUAR' ? ' active' : '') + '" data-amode="KELUAR">Keluar (−)</button>' +
+      '<button type="button" class="chip' + (initMode === 'PINDAH' ? ' active' : '') + '" data-amode="PINDAH">⇄ Pindah</button>' +
+    '</div>' +
+
+    '<div id="addNormalFields"' + (initMode === 'PINDAH' ? ' class="hidden"' : '') + '>' +
+      '<label class="lbl">Dompet / Kategori</label>' +
+      '<select id="addAppSel">' + buildWalletOptionsHtml(initApp, { allowNew: true, showBal: true }) + '</select>' +
+      '<input id="addAppCustom" type="text" maxlength="32" class="hidden" style="margin-top:6px;" placeholder="Ketik nama dompet baru...">' +
+      '<label class="lbl">Nominal (Rp)</label>' +
+      '<input id="addNominal" type="number" inputmode="numeric" placeholder="Contoh: 50000">' +
+      '<label class="lbl">Nama / Pihak (opsional)</label>' +
+      '<input id="addNama" type="text" maxlength="50" placeholder="Contoh: Budi / Toko Beras">' +
+    '</div>' +
+
+    '<div id="addTransferFields"' + (initMode !== 'PINDAH' ? ' class="hidden"' : '') + '>' +
+      '<div class="muted" style="font-size:11.5px; margin-bottom:4px;">Saldo kedua dompet otomatis diperbarui, tanpa ikut Total Masuk / Keluar.</div>' +
+      '<label class="lbl">Dari Dompet</label>' +
+      '<select id="trFromSel">' + buildWalletOptionsHtml(initFrom, { allowNew: true, showBal: true }) + '</select>' +
+      '<input id="trFromCustom" type="text" maxlength="32" class="hidden" style="margin-top:6px;" placeholder="Ketik nama dompet asal baru...">' +
+      '<label class="lbl">Ke Dompet</label>' +
+      '<select id="trToSel">' + buildWalletOptionsHtml(initTo, { allowNew: true, showBal: true }) + '</select>' +
+      '<input id="trToCustom" type="text" maxlength="32" class="hidden" style="margin-top:6px;" placeholder="Ketik nama dompet tujuan baru...">' +
+      '<label class="lbl">Nominal Pindah (Rp)</label>' +
+      '<input id="trNominal" type="number" inputmode="numeric" placeholder="Contoh: 100000">' +
+      '<label class="lbl">Biaya Admin (opsional, Rp)</label>' +
+      '<input id="trFee" type="number" inputmode="numeric" placeholder="0 (dicatat sebagai keluar jika > 0)">' +
+    '</div>' +
+
+    '<label class="lbl">Catatan (opsional)</label>' +
+    '<input id="addCatatan" type="text" maxlength="200" placeholder="Contoh: Bayar belanja / top up saldo">' +
+    '<label class="lbl">Waktu</label>' +
+    '<input id="addWaktu" type="datetime-local" value="' + nowDatetimeLocal() + '">' +
+    '<button id="doAddTxBtn" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Simpan</button>'
+  );
+
+  let modePilih = initMode;
+  const bindCustomSelect = (selId, inpId) => {
+    $(selId).addEventListener('change', () => {
+      const isNew = $(selId).value === '__NEW__';
+      $(inpId).classList.toggle('hidden', !isNew);
+      if (isNew) $(inpId).focus();
+    });
+  };
+  bindCustomSelect('addAppSel', 'addAppCustom');
+  bindCustomSelect('trFromSel', 'trFromCustom');
+  bindCustomSelect('trToSel', 'trToCustom');
+
+  $('addModeChips').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-amode]');
+    if (!b) return;
+    modePilih = b.dataset.amode;
+    $('addModeChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+    $('addNormalFields').classList.toggle('hidden', modePilih === 'PINDAH');
+    $('addTransferFields').classList.toggle('hidden', modePilih !== 'PINDAH');
+  });
+
+  const getSelVal = (selId, inpId) => ($(selId).value === '__NEW__' ? $(inpId).value.trim() : $(selId).value.trim());
+
+  $('doAddTxBtn').addEventListener('click', async () => {
+    const btn = $('doAddTxBtn');
+    const catatan = $('addCatatan').value.trim();
+    const waktu = $('addWaktu').value;
+
+    let payload;
+    if (modePilih === 'PINDAH') {
+      const dari = getSelVal('trFromSel', 'trFromCustom');
+      const ke = getSelVal('trToSel', 'trToCustom');
+      const nom = Number($('trNominal').value);
+      const fee = Number($('trFee').value) || 0;
+      if (!dari || !ke) return showToast('Pilih dompet asal dan tujuan.');
+      if (dari.toLowerCase() === ke.toLowerCase()) return showToast('Dompet asal dan tujuan tidak boleh sama.');
+      if (!nom || nom <= 0) return showToast('Masukkan nominal pindah lebih dari 0.');
+      payload = { action: 'add_transfer', dari: dari, ke: ke, nominal: nom, biayaAdmin: fee, catatan: catatan, waktu: waktu };
+    } else {
+      const app = getSelVal('addAppSel', 'addAppCustom');
+      const nom = Number($('addNominal').value);
+      if (!app) return showToast('Pilih atau ketik nama dompet.');
+      if (!nom || nom <= 0) return showToast('Masukkan nominal lebih dari 0.');
+      payload = {
+        action: 'add_tx',
+        arah: modePilih,
+        nominal: nom,
+        aplikasi: app,
+        nama: $('addNama').value.trim(),
+        catatan: catatan,
+        waktu: waktu
+      };
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    try {
+      const data = await apiCall(payload);
       if (!data.ok) { showToast(data.error); return; }
       closeModal();
       showToast(data.message);
@@ -1428,22 +1823,29 @@ function openAddTxModal() {
       showToast(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Simpan Transaksi';
+      btn.textContent = 'Simpan';
     }
   });
 }
 
 function openEditTxModal(tx) {
+  const isPindah = tx.arah === 'PINDAH_MASUK' || tx.arah === 'PINDAH_KELUAR';
   openModal('Ubah Transaksi',
     '<label class="lbl" style="margin-top:0;">Arah</label>' +
-    '<div id="mArahChips" class="chips" style="margin-bottom:4px;">' +
-      '<button type="button" class="chip' + (tx.arah === 'MASUK' ? ' active' : '') + '" data-marah="MASUK">Masuk (+)</button>' +
-      '<button type="button" class="chip' + (tx.arah === 'KELUAR' ? ' active' : '') + '" data-marah="KELUAR">Keluar (-)</button>' +
+    '<div id="mArahChips" class="chips chips-wrap" style="margin-bottom:4px;">' +
+      (isPindah
+        ? '<button type="button" class="chip' + (tx.arah === 'PINDAH_MASUK' ? ' active' : '') + '" data-marah="PINDAH_MASUK">⇄ Pindah Masuk</button>' +
+          '<button type="button" class="chip' + (tx.arah === 'PINDAH_KELUAR' ? ' active' : '') + '" data-marah="PINDAH_KELUAR">⇄ Pindah Keluar</button>'
+        : '<button type="button" class="chip' + (tx.arah === 'MASUK' ? ' active' : '') + '" data-marah="MASUK">Masuk (+)</button>' +
+          '<button type="button" class="chip' + (tx.arah === 'KELUAR' ? ' active' : '') + '" data-marah="KELUAR">Keluar (−)</button>' +
+          '<button type="button" class="chip' + (tx.arah === 'PINDAH_KELUAR' ? ' active' : '') + '" data-marah="PINDAH_KELUAR">Pindah Keluar</button>' +
+          '<button type="button" class="chip' + (tx.arah === 'PINDAH_MASUK' ? ' active' : '') + '" data-marah="PINDAH_MASUK">Pindah Masuk</button>') +
     '</div>' +
     '<label class="lbl">Nominal (Rp)</label>' +
     '<input id="mNominal" type="number" inputmode="numeric" value="' + escapeHtml(tx.nominal) + '">' +
     '<label class="lbl">Dompet / Aplikasi</label>' +
-    '<input id="mApp" type="text" maxlength="32" value="' + escapeHtml(tx.aplikasi || '') + '">' +
+    '<select id="mAppSel">' + buildWalletOptionsHtml(tx.aplikasi || '', { allowNew: true, showBal: false }) + '</select>' +
+    '<input id="mAppCustom" type="text" maxlength="32" class="hidden" style="margin-top:6px;" placeholder="Ketik nama dompet baru...">' +
     '<label class="lbl">Nama / Pihak</label>' +
     '<input id="mNama" type="text" maxlength="50" value="' + escapeHtml(tx.nama || '') + '" placeholder="Opsional">' +
     ((tx.judul || tx.teks)
@@ -1453,6 +1855,11 @@ function openEditTxModal(tx) {
   );
 
   let arahPilih = tx.arah;
+  $('mAppSel').addEventListener('change', () => {
+    const isNew = $('mAppSel').value === '__NEW__';
+    $('mAppCustom').classList.toggle('hidden', !isNew);
+    if (isNew) $('mAppCustom').focus();
+  });
   $('mArahChips').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-marah]');
     if (!b) return;
@@ -1460,6 +1867,8 @@ function openEditTxModal(tx) {
     $('mArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
   });
   $('mDoUpdateTx').addEventListener('click', async () => {
+    const appVal = $('mAppSel').value === '__NEW__' ? $('mAppCustom').value.trim() : $('mAppSel').value.trim();
+    if (!appVal) return showToast('Pilih atau ketik nama dompet.');
     const btn = $('mDoUpdateTx');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
@@ -1469,7 +1878,7 @@ function openEditTxModal(tx) {
         sidikJari: tx.sidikJari,
         arah: arahPilih,
         nominal: $('mNominal').value,
-        aplikasi: $('mApp').value.trim(),
+        aplikasi: appVal,
         nama: $('mNama').value.trim()
       });
       if (!data.ok) return showToast(data.error);
@@ -1694,8 +2103,13 @@ async function handleTxAction(e) {
     if (!tx) return showToast('Data transaksi tidak ditemukan. Segarkan dulu.');
     openEditTxModal(tx);
   } else if (act === 'delete') {
+    const isPair = sj.indexOf('TRF-') === 0 && (/-OUT$/.test(sj) || /-IN$/.test(sj));
     openModal('Hapus Transaksi?',
-      '<p class="muted" style="margin-top:0;">Catatan transaksi ini akan dihapus permanen dan tidak masuk ke perhitungan Masuk/Keluar lagi.</p>' +
+      '<p class="muted" style="margin-top:0;">' +
+        (isPair
+          ? 'Ini bagian dari <b>Pindah Dompet</b>. Kedua sisi (asal &amp; tujuan) akan dihapus agar saldo kedua dompet tetap sinkron.'
+          : 'Catatan transaksi ini akan dihapus permanen dan saldo dompet akan disesuaikan otomatis.') +
+      '</p>' +
       '<button id="mDoDeleteTx" type="button" class="btn btn-danger btn-block">Ya, Hapus Transaksi</button>'
     );
     $('mDoDeleteTx').addEventListener('click', async () => {
@@ -1825,7 +2239,20 @@ function bindEvents() {
   document.querySelectorAll('.bnav button[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
-  $('hdrAddBtn').addEventListener('click', openAddTxModal);
+  $('hdrAddBtn').addEventListener('click', () => openAddTxModal());
+  $('quickTransferBtn').addEventListener('click', () => openAddTxModal({ mode: 'PINDAH' }));
+  $('quickAddWalletBtn').addEventListener('click', () => openSetWalletModal(null));
+  $('walletList').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-open-wallet]');
+    if (!card) return;
+    const target = card.dataset.openWallet;
+    if (target === '__NEW__') {
+      openSetWalletModal(null);
+      return;
+    }
+    const w = findWallet(target);
+    if (w) openWalletDetailModal(w);
+  });
   $('hdrRefreshBtn').addEventListener('click', () => {
     loadDashboard({ silent: true });
     if (state.tab === 'log') loadLogs();
@@ -1900,17 +2327,23 @@ function bindEvents() {
   // Copy buttons
   $('copyRekapBtn').addEventListener('click', () => {
     const list = getFilteredTx();
-    let masuk = 0, keluar = 0;
-    list.forEach((t) => { if (t.arah === 'MASUK') masuk += t.nominal; else keluar += t.nominal; });
+    let masuk = 0, keluar = 0, pindah = 0;
+    list.forEach((t) => {
+      if (t.arah === 'MASUK') masuk += t.nominal;
+      else if (t.arah === 'KELUAR') keluar += t.nominal;
+      else if (t.arah === 'PINDAH_KELUAR') pindah += t.nominal;
+    });
     const nama = (state.user && state.user.namaDashboard) || 'Sipat Saku Art';
     let out = '*REKAP ' + nama.toUpperCase() + '*\n';
     out += 'Periode: ' + state.period.toUpperCase() + (state.txApp ? ' (' + state.txApp + ')' : '') + '\n';
     out += 'Total Masuk: ' + formatRp(masuk) + '\n';
     out += 'Total Keluar: ' + formatRp(keluar) + '\n';
     out += 'Selisih: ' + formatRp(masuk - keluar) + '\n';
-    out += 'Jumlah: ' + list.length + ' transaksi\n\n';
+    if (pindah > 0) out += 'Pindah Dompet: ' + formatRp(pindah) + '\n';
+    out += 'Jumlah: ' + list.length + ' catatan\n\n';
     list.slice(0, 40).forEach((t) => {
-      out += (t.arah === 'MASUK' ? '[+]' : '[-]') + ' ' + formatRp(t.nominal) + ' • ' + t.aplikasi +
+      let tag = t.arah === 'MASUK' ? '[+]' : (t.arah === 'KELUAR' ? '[-]' : '[⇄]');
+      out += tag + ' ' + formatRp(t.nominal) + ' • ' + t.aplikasi +
         (t.nama ? ' (' + t.nama + ')' : '') + ' • ' + (t.waktu || '').slice(0, 16) + '\n';
     });
     if (list.length > 40) out += '...dan ' + (list.length - 40) + ' lainnya.';
