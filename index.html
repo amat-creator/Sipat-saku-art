@@ -336,6 +336,24 @@
     .b-app { background: var(--primary-soft); color: var(--primary); margin-right: 4px; }
     .b-warn { background: var(--warn-soft); color: var(--warn); }
     .b-neutral { background: #e2e8f0; color: #334155; }
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--keluar);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+    }
+    .bnav-inner button { position: relative; }
+    .tx-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .tx-actions button { flex: 1; }
     .tx-detail {
       margin-top: 9px;
       padding-top: 9px;
@@ -622,9 +640,11 @@
         </div>
         <div id="logStatusChips" class="chips" style="margin-bottom:0;">
           <button type="button" class="chip active" data-status="">Semua</button>
+          <button type="button" class="chip" data-status="PERLU_REVIEW">⚠️ Perlu Review</button>
           <button type="button" class="chip" data-status="TRANSAKSI">Transaksi</button>
           <button type="button" class="chip" data-status="NON-TRANSAKSI">Non-Transaksi</button>
           <button type="button" class="chip" data-status="DUPLIKAT">Duplikat</button>
+          <button type="button" class="chip" data-status="DIABAIKAN">Diabaikan</button>
         </div>
       </div>
       <div id="logList"></div>
@@ -726,6 +746,7 @@
         Mutasi
       </button>
       <button type="button" data-tab="log">
+        <span id="navLogBadge" class="nav-badge hidden">0</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
         Log
       </button>
@@ -941,6 +962,7 @@ async function loadDashboard() {
     renderAppDropdown();
     renderTxList();
     renderAkun();
+    renderReviewBadge();
   } catch (err) {
     if ($('appScreen').classList.contains('hidden')) {
       showAuthMsg(err.message, false);
@@ -949,6 +971,13 @@ async function loadDashboard() {
       $('hdrSub').textContent = 'Koneksi bermasalah';
     }
   }
+}
+
+function renderReviewBadge() {
+  const n = (state.dashData && state.dashData.summary && state.dashData.summary.perluReview) || 0;
+  const el = $('navLogBadge');
+  el.textContent = n > 99 ? '99+' : String(n);
+  el.classList.toggle('hidden', n <= 0);
 }
 
 function renderHeader() {
@@ -1042,6 +1071,10 @@ function txCardHtml(t, uid) {
       '<div style="margin-top:4px;"><b>Teks:</b> ' + escapeHtml(t.teks || '-') + '</div>' +
       (t.nama ? '<div style="margin-top:4px;"><b>Nama terdeteksi:</b> ' + escapeHtml(t.nama) + '</div>' : '') +
       (t.refId ? '<div style="margin-top:4px;"><b>Ref ID:</b> ' + escapeHtml(t.refId) + '</div>' : '') +
+      '<div class="tx-actions">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-tx-act="edit" data-sj="' + escapeHtml(t.sidikJari || '') + '" data-arah="' + escapeHtml(t.arah) + '" data-nominal="' + t.nominal + '">✏️ Ubah</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-tx-act="delete" data-sj="' + escapeHtml(t.sidikJari || '') + '">🗑️ Hapus</button>' +
+      '</div>' +
     '</div>' +
   '</div>';
 }
@@ -1082,6 +1115,16 @@ function renderLogs() {
     let bCls = 'b-neutral';
     if (l.status === 'TRANSAKSI') bCls = 'b-masuk';
     else if (l.status === 'DUPLIKAT') bCls = 'b-warn';
+    else if (l.status === 'PERLU_REVIEW') bCls = 'b-warn';
+    const perluReview = l.status === 'PERLU_REVIEW';
+    const sj = escapeHtml(l.sidikJari || '');
+    const aksi = perluReview ? (
+      '<div class="tx-actions">' +
+        '<button type="button" class="btn btn-sm btn-green" data-log-act="confirm" data-arah="MASUK" data-sj="' + sj + '">Ini Masuk</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-log-act="confirm" data-arah="KELUAR" data-sj="' + sj + '">Ini Keluar</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-soft btn-sm btn-block" style="margin-top:6px;" data-log-act="ignore" data-sj="' + sj + '">Abaikan (bukan transaksi)</button>'
+    ) : '';
     return '<div class="tx-item" data-toggle-detail="lg-' + i + '">' +
       '<div class="tx-top">' +
         '<div class="tx-left">' +
@@ -1092,6 +1135,7 @@ function renderLogs() {
       '</div>' +
       '<div class="muted" style="margin-top:4px;">' + escapeHtml(l.keterangan) + '</div>' +
       '<div id="dt-lg-' + i + '" class="tx-detail hidden">' + escapeHtml(l.teks || '-') + '</div>' +
+      aksi +
     '</div>';
   }).join('');
 }
@@ -1336,6 +1380,65 @@ function bindEvents() {
     renderTxList();
   });
 
+  // Edit / hapus transaksi manual
+  $('txList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-tx-act]');
+    if (!btn) return;
+    e.stopPropagation(); // jangan ikut toggle detail
+    const act = btn.dataset.txAct;
+    const sj = btn.dataset.sj;
+
+    if (!sj) {
+      showToast('Transaksi ini lebih lama dari update fitur ubah/hapus, tidak bisa diproses.');
+      return;
+    }
+
+    if (act === 'edit') {
+      const arahLama = btn.dataset.arah;
+      const nominalLama = btn.dataset.nominal;
+      openModal('Ubah Transaksi',
+        '<label class="lbl" style="margin-top:0;">Arah</label>' +
+        '<div id="mArahChips" class="chips" style="margin-bottom:0;">' +
+          '<button type="button" class="chip' + (arahLama === 'MASUK' ? ' active' : '') + '" data-marah="MASUK">Masuk</button>' +
+          '<button type="button" class="chip' + (arahLama === 'KELUAR' ? ' active' : '') + '" data-marah="KELUAR">Keluar</button>' +
+        '</div>' +
+        '<label class="lbl">Nominal (Rp)</label>' +
+        '<input id="mNominal" type="number" inputmode="numeric" value="' + escapeHtml(nominalLama) + '">' +
+        '<button id="mDoUpdateTx" type="button" class="btn btn-primary btn-block" style="margin-top:12px;">Simpan Perubahan</button>'
+      );
+      let arahPilih = arahLama;
+      $('mArahChips').addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-marah]');
+        if (!b) return;
+        arahPilih = b.dataset.marah;
+        $('mArahChips').querySelectorAll('button').forEach((bb) => bb.classList.toggle('active', bb === b));
+      });
+      $('mDoUpdateTx').addEventListener('click', async () => {
+        try {
+          const data = await apiCall({ action: 'update_tx', sidikJari: sj, arah: arahPilih, nominal: $('mNominal').value });
+          if (!data.ok) return showToast(data.error);
+          closeModal();
+          showToast(data.message);
+          loadDashboard();
+        } catch (err) { showToast(err.message); }
+      });
+    } else if (act === 'delete') {
+      openModal('Hapus Transaksi?',
+        '<p class="muted" style="margin-top:0;">Catatan transaksi ini akan dihapus permanen dan tidak masuk ke perhitungan Masuk/Keluar lagi.</p>' +
+        '<button id="mDoDeleteTx" type="button" class="btn btn-danger btn-block">Ya, Hapus Transaksi</button>'
+      );
+      $('mDoDeleteTx').addEventListener('click', async () => {
+        try {
+          const data = await apiCall({ action: 'delete_tx', sidikJari: sj });
+          if (!data.ok) return showToast(data.error);
+          closeModal();
+          showToast(data.message);
+          loadDashboard();
+        } catch (err) { showToast(err.message); }
+      });
+    }
+  });
+
   // Copy buttons
   $('copyRekapBtn').addEventListener('click', () => {
     const list = getFilteredTx();
@@ -1374,6 +1477,27 @@ function bindEvents() {
     state.logStatus = btn.dataset.status;
     $('logStatusChips').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
     loadLogs();
+  });
+
+  // Konfirmasi / abaikan item "Perlu Review"
+  $('logList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-log-act]');
+    if (!btn) return;
+    e.stopPropagation(); // jangan ikut toggle detail
+    const act = btn.dataset.logAct;
+    const sj = btn.dataset.sj;
+    try {
+      let data;
+      if (act === 'confirm') {
+        data = await apiCall({ action: 'confirm_log', sidikJari: sj, arah: btn.dataset.arah });
+      } else if (act === 'ignore') {
+        data = await apiCall({ action: 'ignore_log', sidikJari: sj });
+      }
+      if (!data || !data.ok) return showToast((data && data.error) || 'Gagal memproses.');
+      showToast(data.message);
+      loadLogs();
+      loadDashboard();
+    } catch (err) { showToast(err.message); }
   });
 
   // Akun actions
